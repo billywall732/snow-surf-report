@@ -12,6 +12,7 @@ import { waves } from './lib/sources/marine.mjs';
 import { tides } from './lib/sources/coops.mjs';
 import { buoy } from './lib/sources/ndbc.mjs';
 import { snowDepth } from './lib/sources/snotel.mjs';
+import { ripRisk } from './lib/sources/nws-surf.mjs';
 import { bestBet, cleanWindow, rateResort, rateSpot, ratingPeriod, windRelative } from './lib/ratings.mjs';
 
 const root = new URL('..', import.meta.url);
@@ -23,6 +24,7 @@ const SOURCES = {
   'noaa-coops': { name: 'NOAA CO-OPS Tides & Currents', url: 'https://tidesandcurrents.noaa.gov/' },
   'noaa-ndbc': { name: 'NOAA National Data Buoy Center', url: 'https://www.ndbc.noaa.gov/' },
   'nrcs-snotel': { name: 'USDA NRCS SNOTEL (AWDB)', url: 'https://www.nrcs.usda.gov/resources/data-and-reports/snow-and-water-interactive-map' },
+  'nws-srf': { name: 'NWS Surf Zone Forecast', url: 'https://www.weather.gov/' },
   config: { name: 'Season dates from config/locations.json', url: null },
 };
 
@@ -78,6 +80,8 @@ async function buildResort(resort, cfg) {
     lon: resort.lon,
     timezone: resort.timezone,
     season: seasonStatus(resort),
+    camUrl: resort.cam_url ?? null, // the resort's official cam page (config: cam_url, cam_label)
+    camLabel: resort.cam_label ?? null,
     observed,
     forecast,
   };
@@ -86,16 +90,21 @@ async function buildResort(resort, cfg) {
 }
 
 async function buildSpot(spot, cfg) {
-  const [wv, wind, by] = await Promise.all([
+  const [wv, wind, by, rip] = await Promise.all([
     wrap('open-meteo-marine', {}, () => waves(spot, cfg.sessionHour)),
     wrap('open-meteo', {}, () => surfWind(spot, cfg.sessionHour)),
     spot.buoy
       ? wrap('noaa-ndbc', { stationId: spot.buoy.id, stationName: spot.buoy.name, distanceKm: spot.buoy.distanceKm ?? null }, () => buoy(spot.buoy.id))
       : null,
+    spot.nwsZone ? wrap('nws-srf', { zone: spot.nwsZone.id }, () => ripRisk(spot.nwsZone)) : null,
   ]);
+  // Kelp flies: an estimate, not data. "likely" on calm (< 8 mph), warm (68°F+) days, else left out.
+  const bugs = (mph, airHigh) => (mph < 8 && airHigh >= 68 ? 'likely' : undefined);
   if (wind.status === 'ok') {
     wind.data.relative = windRelative(wind.data.directionDeg, spot.beachFacingDeg, cfg.offshoreToleranceDeg);
+    wind.data.bugs = bugs(wind.data.speedMph, wind.data.airHighF);
     for (const d of wind.data.days ?? []) {
+      d.bugs = bugs(d.mph, d.airHigh);
       d.relative = windRelative(d.deg, spot.beachFacingDeg, cfg.offshoreToleranceDeg);
       // The day's cleanest stretch, for the emails' "best window" line
       d.window = cleanWindow(wind.data._hours.filter((x) => x.date === d.date), spot.beachFacingDeg, cfg.offshoreToleranceDeg);
@@ -118,6 +127,7 @@ async function buildSpot(spot, cfg) {
     waves: wv,
     wind,
     buoy: by,
+    rip, // today's rip current risk: Low / Moderate / High, or null where the NWS gives none
     // A live surf cam, only where one was checked to exist (config: cam_url, cam_label)
     camUrl: spot.cam_url ?? null,
     camLabel: spot.cam_label ?? null,

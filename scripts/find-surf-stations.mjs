@@ -177,6 +177,17 @@ for (const spot of config.surf.spots) {
     }
     notes.push(spot.buoy ? `buoy ${spot.buoy.id} ${spot.buoy.name} (${spot.buoy.distanceKm} km)` : 'no reporting buoy nearby');
   }
+  // NWS public zone, for rip current risk from that office's Surf Zone Forecast
+  if (spot.nwsZone == null) {
+    const zoneAt = async (lat, lon) => (await getJSON(`https://api.weather.gov/zones?point=${lat.toFixed(4)},${lon.toFixed(4)}&type=public`)).features[0]?.properties;
+    // Beach coordinates often sit just offshore, outside every zone: retry 1.5 km inland
+    const b = ((spot.beachFacingDeg ?? 0) + 180) * Math.PI / 180;
+    const z = (await zoneAt(spot.lat, spot.lon)) ??
+      (await zoneAt(spot.lat + (1.5 / 111) * Math.cos(b), spot.lon + (1.5 / (111 * Math.cos(spot.lat * Math.PI / 180))) * Math.sin(b)));
+    spot.nwsZone = z ? { id: z.id, name: z.name, office: z.cwa[0] } : null;
+    notes.push(z ? `NWS zone ${z.id} ${z.name} (${z.cwa[0]})` : 'no NWS zone');
+    await sleep(300);
+  }
   if (notes.length) console.log(`${label} ${notes.join(' | ')}`);
 }
 
