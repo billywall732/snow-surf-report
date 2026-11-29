@@ -339,7 +339,7 @@ export function snowAlert({ alerts, waiting = [], inches: minInches = 6, lookAhe
     `Forecast: ${siteUrl}#snow/${r.id}`,
     r.camUrl ? `Cam: ${r.camUrl}` : null,
     runners.length ? `\nAlso getting snow:\n${runners.map((a) => `- ${a.item.name}: ${inch(a.inches)}`).join('\n')}` : null,
-    waiting.length ? `\nNot confirmed open (waits for Friday): ${waiting.slice(0, 3).map((w) => `${w.item.name} ${inch(w.inches)}`).join(', ')}` : null,
+    waiting.length ? `\nNot confirmed open (waits for Friday): ${waiting.slice(0, 3).map((w) => `${w.item.name} ${inch(w.inches)} (${statusText(w.item)})`).join(', ')}` : null,
     `\n${footerText(siteUrl, why)}`,
   ].filter(Boolean).join('\n');
   return {
