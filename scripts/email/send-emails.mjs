@@ -1,10 +1,11 @@
 // Alerts by email and phone notification. Run by the GitHub Action after the report is built:
 //   node scripts/email/send-emails.mjs              (real: reads Supabase, sends via Gmail + web push)
 //   node scripts/email/send-emails.mjs --dry-run sample-users.json
-//                                                   (test: prints what it would send, sends nothing)
-//   SAMPLE=1 node scripts/email/send-emails.mjs     (one example snow email and one example
-//                                                   surf email from today's report, sent to
-//                                                   GMAIL_USER; nobody else gets anything)
+//                                                   (test: prints what it would send, sends nothing;
+//                                                   FRIDAY=1 also builds the weekend planner)
+//   SAMPLE=1 node scripts/email/send-emails.mjs     (example surf, snow and planner emails from
+//                                                   today's report, sent to GMAIL_USER; nobody
+//                                                   else gets anything)
 //
 // Every run (hourly):
 //   - Confirms new email addresses. Someone who wants alerts at an address other
@@ -12,10 +13,9 @@
 //     address is added to their verifiedEmails and alerts go there.
 // Morning runs only (MORNING=1, set by the workflow 5-11 AM Pacific):
 //   - For each signed-in person, works out their alerts with the SAME rules the app
-//     uses (js/alert-rules.js) and, only on days something matches and at most once
-//     a day, emails them (one email for snow, a separate one for surf; designs in
-//     templates.mjs) and/or sends a notification to each phone or computer they
-//     turned notifications on for.
+//     uses (js/alert-rules.js) and, only when something is new, emails them (at most
+//     one surf and one snow email a day; designs in templates.mjs) with one phone
+//     notification per email. Fridays add the weekend planner (email only).
 //
 // Real runs need these (see README "Email and phone alerts"):
 //   SUPABASE_URL              the Supabase project's address (a repo variable)
@@ -27,10 +27,11 @@
 // Without the Gmail secrets it skips email; without VAPID_PRIVATE_KEY it skips push.
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
-import { computeAlerts, DEFAULT_SETTINGS, snowComing, watching } from '../../js/alert-rules.js';
-import { fitDays, hasProfile, profileText } from '../../js/fit.js';
+import { computeAlerts, DEFAULT_SETTINGS, snowComing, snowWaiting, watching } from '../../js/alert-rules.js';
+import { fitDays, hasProfile } from '../../js/fit.js';
+import { normalizeRider, surfBlockers } from '../../js/recommend.js';
 import { vapidPublicKey } from '../../js/push-config.js';
-import { confirmationEmail, digestEmail, snowEmail, surfEmail } from './templates.mjs';
+import { confirmationEmail, snowAlert, surfAlert, weekendPlanner } from './templates.mjs';
 
 const SITE_URL = process.env.SITE_URL || 'https://offthewall.dev/snow-surf-report/';
 const dryRunIndex = process.argv.indexOf('--dry-run');
@@ -53,6 +54,8 @@ const now = new Date().toISOString().slice(0, 10);
 
 let users; // [{ id, email, name, emailAlerts, ... }]: the same shape the dry-run file uses
 let sb = null;
+// alert_state is a newer column. Until it's added, alerts fall back to one send per morning.
+let hasAlertState = true;
 if (dryRun) {
   users = JSON.parse(await fs.readFile(process.argv[dryRunIndex + 1], 'utf8'));
 } else if (sample) {
@@ -60,7 +63,10 @@ if (dryRun) {
 } else {
   const { createClient } = await import('@supabase/supabase-js');
   sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-  users = (await must(sb.from('ssr_users').select('*'))).map((r) => ({
+  const rows = await must(sb.from('ssr_users').select('*'));
+  hasAlertState = !rows.length || 'alert_state' in rows[0];
+  if (!hasAlertState) console.log('No alert_state column yet: one alert send per person per morning, no repeat check.');
+  users = rows.map((r) => ({
     id: r.user_id,
     email: r.email,
     name: r.name,
@@ -73,7 +79,7 @@ if (dryRun) {
     pins: r.pins ?? undefined,
     rider: r.rider ?? undefined,
     lastSentDate: r.last_sent_date ?? undefined,
-    lastDigestDate: r.last_digest_date ?? undefined,
+    alertState: r.alert_state ?? undefined,
   }));
 }
 // Supabase answers { data, error } instead of throwing: make errors throw
@@ -210,72 +216,80 @@ async function confirmAddresses() {
 }
 
 // ---------- 2. Morning alerts ----------
+// Rules (same as the app, js/alert-rules.js): a followed beach rated at or above your
+// minimum (and fitting your level and board when set); an OPEN followed mountain getting
+// your inches. Limits: at most one surf email and one snow email a day, one phone
+// notification per alert email, a place is only sent again when its rating (beach) or
+// total (mountain) goes up, and nothing is sent when nothing is new.
+//
+// alert_state (jsonb on ssr_users, written only by this script):
+//   { sent: { surf: date, snow: date, planner: date }, surf: { id: score }, snow: { id: inches } }
+// A place that stops matching is dropped, so it alerts again the next time it matches.
 
 const dayLabel = new Date(`${today}T12:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
-
-// Every mountain and beach by id, for the email details
 const items = new Map([...report.sections.snow.items, ...report.sections.surf.items].map((x) => [x.id, x]));
+const isFriday = (dryRun && process.env.FRIDAY === '1') || new Date().toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Los_Angeles' }) === 'Fri';
+const profileOf = (user) => user.profile ?? { levels: [], boards: [] };
+const ok = (b) => b?.status === 'ok';
 
-// The day's emails for one person: snow and surf separately (only the kinds that matched)
-function emailsFor(user, alerts) {
+// This morning's alert emails for one person (only kinds with something new), and the new state
+function alertEmails(user) {
   const settings = { ...DEFAULT_SETTINGS, ...user.settings };
-  const profile = user.profile ?? { levels: [], boards: [] };
-  // tides: each tide station's highs and lows; skills: the board/level ranges, for "which board"
-  const common = { user, items, siteUrl: SITE_URL, dateLabel: dayLabel, tides: report.sections.surf.tideStations ?? {}, skills: report.sections.surf.skills };
-  const snow = alerts.filter((a) => a.kind === 'snow');
-  const surf = alerts.filter((a) => a.kind === 'surf');
-  return [
-    snow.length ? snowEmail({ ...common, alerts: snow, lookAhead: settings.snowDays ?? 3 }) : null,
-    surf.length ? surfEmail({ ...common, alerts: surf, lookAhead: settings.surfDays ?? 3, profileText: hasProfile(profile) ? profileText(profile, report.sections.surf.skills) : '' }) : null,
-  ].filter(Boolean);
-}
-
-// One notification per morning: the alert itself, or a count and the first few
-function notification(alerts) {
-  if (alerts.length === 1) return { title: alerts[0].title, body: alerts[0].detail, hash: alerts[0].hash, tag: `ssr-${today}` };
-  const shown = alerts.slice(0, 3).map((a) => a.title);
-  if (alerts.length > 3) shown.push(`and ${alerts.length - 3} more`);
-  return { title: `${alerts.length} alerts for today`, body: shown.join('\n'), hash: 'alerts', tag: `ssr-${today}` };
-}
-
-// ---------- The weekly heartbeat ----------
-// So silence is never a mystery: when nothing has matched for a week, a short Friday
-// note with the best of the week ahead; and a new subscriber who hasn't had any email
-// yet gets a "you're set up, here's what you're watching" note on their first morning.
-// Both count as that day's one email (lastSentDate), and look 7 days ahead (the alerts
-// themselves keep the 3/5/7 days the person chose).
-const daysSince = (date) => (date ? Math.round((Date.parse(`${today}T12:00Z`) - Date.parse(`${date}T12:00Z`)) / 86400e3) : Infinity);
-const isFriday = new Date().toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Los_Angeles' }) === 'Fri';
-
-function watchedFor(user) {
-  const profile = user.profile ?? { levels: [], boards: [] };
-  const w = watching(report, user.settings ?? {}, profile, user.pins ?? {}, user.rider);
-  const skills = report.sections.surf.skills;
-  return {
-    snow: w.snow,
-    surf: w.surf.map(({ item }) => {
-      const fits = hasProfile(profile) ? fitDays(item, profile, skills).slice(0, 7).filter((d) => d.fits) : [];
-      return { item, best: fits.reduce((m, d) => (d.ft > (m?.ft ?? -1) ? d : m), null) };
-    }),
-  };
-}
-
-async function maybeDigest(user) {
-  const firstOne = !user.lastSentDate && !user.lastDigestDate;
-  const quietWeek = isFriday && daysSince(user.lastSentDate) >= 7 && daysSince(user.lastDigestDate) >= 6;
-  if (!firstOne && !quietWeek) return false;
-  const watched = watchedFor(user);
-  if (!watched.snow.length && !watched.surf.length) return false; // watching nothing: nothing to say
-  const to = verified(user) && user.alertEmail ? user.alertEmail : user.email;
-  try {
-    const surfDays = { ...DEFAULT_SETTINGS, ...user.settings }.surfDays ?? 3;
-    await sendEmail(to, digestEmail({ user, watched, siteUrl: SITE_URL, dateLabel: dayLabel, firstOne, surfDays }));
-  } catch (err) {
-    console.error(`Couldn't send the weekly note to user ${user.id}: ${err.message}`);
-    return false;
+  const state = user.alertState ?? {};
+  const sent = state.sent ?? {};
+  const alerts = computeAlerts(report, settings, profileOf(user), user.pins ?? {}, user.rider);
+  const next = { ...state, sent: { ...sent } };
+  const out = [];
+  for (const kind of ['surf', 'snow']) {
+    if (sent[kind] === today) continue; // this kind already went out today
+    const matches = alerts.filter((a) => a.kind === kind).sort((a, b) => b.value - a.value || a.itemId.localeCompare(b.itemId));
+    const before = state[kind] ?? {};
+    // Remember every current match at the highest value sent; places that stopped matching drop out
+    next[kind] = Object.fromEntries(matches.map((a) => [a.itemId, Math.max(a.value, before[a.itemId] ?? -Infinity)]));
+    const fresh = matches.filter((a) => before[a.itemId] == null || a.value > before[a.itemId]);
+    if (!fresh.length) continue;
+    next.sent[kind] = today;
+    if (kind === 'surf') {
+      const [top, ...others] = fresh.map((a) => items.get(a.itemId));
+      out.push(surfAlert({ top, others, min: settings.surfMinRating, siteUrl: SITE_URL, dateLabel: dayLabel }));
+    } else {
+      out.push(snowAlert({
+        alerts: fresh.map((a) => ({ item: items.get(a.itemId), inches: a.value, days: a.days })),
+        waiting: snowWaiting(report, settings, user.pins ?? {}, user.rider),
+        inches: settings.snowInches, lookAhead: settings.snowDays, siteUrl: SITE_URL, dateLabel: dayLabel,
+      }));
+    }
   }
-  if (!dryRun) await updateUser(user.id, { last_sent_date: today, last_digest_date: today });
-  return true;
+  return { emails: out, state: next };
+}
+
+// ---------- Friday weekend planner ----------
+// Surf: the best followed beach (that fits you, when your level and board are set) each
+// weekend day, by that day's rating. Snow: followed mountains getting your inches, open
+// or not. Either can be empty; when both are, nothing is sent.
+const isWeekend = (date) => ['Sat', 'Sun'].includes(new Date(`${date}T12:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }));
+function plannerFor(user) {
+  const settings = { ...DEFAULT_SETTINGS, ...user.settings };
+  if (!settings.plannerOn) return null;
+  const profile = profileOf(user);
+  const rider = normalizeRider(user.rider);
+  const skills = report.sections.surf.skills;
+  const best = new Map(); // date -> { date, item, day }
+  for (const { item } of watching(report, settings, profile, user.pins ?? {}, user.rider).surf) {
+    if (surfBlockers(item, rider, { checkDistance: false }).length) continue; // water too cold for you
+    const fits = fitDays(item, profile, skills);
+    (ok(item.waves) ? item.waves.data.days : []).slice(0, 3).forEach((day, i) => {
+      if (!isWeekend(day.date) || day.score == null) return;
+      if (hasProfile(profile) && !fits[i]?.fits) return;
+      const cur = best.get(day.date);
+      if (!cur || day.score > cur.day.score) best.set(day.date, { date: day.date, item, day });
+    });
+  }
+  const snow = [
+    ...computeAlerts(report, settings, profile, user.pins ?? {}, user.rider).filter((a) => a.kind === 'snow').map((a) => ({ item: items.get(a.itemId), inches: a.value })),
+    ...snowWaiting(report, settings, user.pins ?? {}, user.rider),
+  ];
+  return weekendPlanner({ surfDays: [...best.values()].sort((a, b) => a.date.localeCompare(b.date)), snow, siteUrl: SITE_URL });
 }
 
 let emailed = 0;
@@ -283,22 +297,27 @@ let pushed = 0;
 let skipped = 0;
 async function morningAlerts() {
   for (const user of users) {
-    if (user.lastSentDate === today) { skipped++; continue; } // already sent today
+    // Without the alert_state column, fall back to one morning send per person
+    if (!hasAlertState && user.lastSentDate === today) { skipped++; continue; }
     const wantsEmail = canEmail && user.emailAlerts !== false && Boolean(user.email);
     const devices = canPush ? Object.entries(user.pushSubs ?? {}) : [];
     if (!wantsEmail && !devices.length) { skipped++; continue; }
-    const alerts = computeAlerts(report, user.settings ?? {}, user.profile ?? { levels: [], boards: [] }, user.pins ?? {}, user.rider);
-    if (!alerts.length) {
-      // Nothing matches. Usually nothing is sent, except the weekly heartbeat (email only)
-      if (wantsEmail && await maybeDigest(user)) emailed++;
-      else skipped++;
+    const { emails, state } = alertEmails(user);
+    const planner = isFriday && wantsEmail && user.alertState?.sent?.planner !== today ? plannerFor(user) : null;
+    if (planner) state.sent.planner = today;
+    if (!emails.length && !planner) {
+      skipped++;
+      // Still save places that stopped matching, so they alert again when they come back
+      const changed = JSON.stringify(state) !== JSON.stringify(user.alertState ?? {});
+      if (dryRun) console.log(`\n(nothing new for ${user.email ?? user.id}: no email${changed ? `; alert_state would become ${JSON.stringify(state)}` : ''})`);
+      else if (changed && hasAlertState) await updateUser(user.id, { alert_state: state });
       continue;
     }
 
+    const to = verified(user) && user.alertEmail ? user.alertEmail : user.email;
     let sent = false;
-    if (wantsEmail) {
-      const to = verified(user) && user.alertEmail ? user.alertEmail : user.email;
-      for (const email of emailsFor(user, alerts)) {
+    for (const email of [...emails, planner].filter(Boolean)) {
+      if (wantsEmail) {
         try {
           await sendEmail(to, email);
           emailed++;
@@ -307,44 +326,38 @@ async function morningAlerts() {
           console.error(`Couldn't email user ${user.id}: ${err.message}`); // keep going for everyone else
         }
       }
-    }
-    for (const [deviceId, sub] of devices) {
-      try {
-        if (await sendPush(sub, notification(alerts))) {
-          pushed++;
-          sent = true;
-        } else if (!dryRun) {
-          const { [deviceId]: gone, ...rest } = user.pushSubs ?? {}; // the device is gone
-          user.pushSubs = rest;
-          await updateUser(user.id, { push_subs: rest });
+      if (!email.push) continue; // the planner has no notification
+      for (const [deviceId, sub] of devices) {
+        try {
+          if (await sendPush(sub, { ...email.push, tag: `ssr-${today}-${email.push.hash.split('/')[0]}` })) {
+            pushed++;
+            sent = true;
+          } else if (!dryRun) {
+            const { [deviceId]: gone, ...rest } = user.pushSubs ?? {}; // the device is gone
+            user.pushSubs = rest;
+            await updateUser(user.id, { push_subs: rest });
+          }
+        } catch (err) {
+          console.error(`Couldn't notify a device of user ${user.id}: ${err.message}`);
         }
-      } catch (err) {
-        console.error(`Couldn't notify a device of user ${user.id}: ${err.message}`);
       }
     }
-    if (sent && !dryRun) await updateUser(user.id, { last_sent_date: today });
+    if (dryRun) console.log(`\n(alert_state would become ${JSON.stringify(state)})`);
+    else if (sent) await updateUser(user.id, { last_sent_date: today, ...(hasAlertState ? { alert_state: state } : {}) });
   }
 }
 
 // ---------- Example emails ----------
-// The snowiest mountains and the best-rated beaches that suit an intermediate
-// longboarder, as if someone had picked them, so both emails always have content.
+// The best-rated beaches and snowiest mountains in today's report, as if someone
+// followed them, so every design has content. Sent only to SAMPLE_TO / GMAIL_USER.
 async function sendSamples() {
-  // SAMPLE_TO: where the examples go (defaults to the sending inbox itself)
   const to = process.env.SAMPLE_TO || process.env.GMAIL_USER;
   if (!to && !dryRun) { console.log('No GMAIL_USER secret, so no example emails.'); return; }
-  const snowiest = [...report.sections.snow.items].sort((a, b) => snowComing(b, 7) - snowComing(a, 7)).slice(0, 3).map((r) => r.id);
-  const profile = { levels: ['intermediate'], boards: ['longboard'] };
-  const beaches = [...report.sections.surf.items].sort((a, b) => (b.rating.score ?? 0) - (a.rating.score ?? 0)).map((s) => s.id);
-  const settings = { snowScope: 'chosen', snowWatch: snowiest, snowInches: 1, snowDays: 7, surfScope: 'chosen', surfWatch: beaches, surfDays: 3 };
-  const alerts = computeAlerts(report, settings, profile, {}, undefined);
-  const surfIds = new Set(alerts.filter((a) => a.kind === 'surf').slice(0, 3).map((a) => a.itemId));
-  const picked = alerts.filter((a) => a.kind === 'snow' || surfIds.has(a.itemId));
-  // A rider based in Los Angeles, so the examples show "Near you" and "Worth the trip"
-  const rider = { home: { label: 'Los Angeles', lat: 34.05, lon: -118.24 }, travelMi: { snow: 300, surf: 300 } };
-  const user = { name: '', settings, profile, rider };
-  const examples = [...emailsFor(user, picked), digestEmail({ user, watched: watchedFor(user), siteUrl: SITE_URL, dateLabel: dayLabel, firstOne: false, surfDays: settings.surfDays })];
-  for (const email of examples) {
+  const beaches = [...report.sections.surf.items].sort((a, b) => (b.rating.score ?? 0) - (a.rating.score ?? 0)).slice(0, 4).map((s) => s.id);
+  const snowiest = [...report.sections.snow.items].sort((a, b) => snowComing(b, 3) - snowComing(a, 3)).slice(0, 3).map((r) => r.id);
+  const user = { settings: { surfScope: 'chosen', surfWatch: beaches, surfMinRating: 3, snowScope: 'chosen', snowWatch: snowiest, snowInches: 0.1 } };
+  const { emails } = alertEmails(user);
+  for (const email of [...emails, plannerFor(user)].filter(Boolean)) {
     await sendEmail(to ?? 'you@example.com', { ...email, subject: `[SAMPLE] ${email.subject}` });
     console.log(`Sent an example: ${email.subject}`);
   }

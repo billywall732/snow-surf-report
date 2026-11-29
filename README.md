@@ -28,7 +28,7 @@ GitHub Action (every hour)             GitHub Pages
 1. **`.github/workflows/update-report.yml`** runs every hour (at :17 past; GitHub may start scheduled runs a few minutes late), when you push code, and whenever you press **Run workflow** on the Actions tab.
 2. It runs **`scripts/fetch-report.mjs`**, which reads the places in `config/locations.json`, fetches each data source, scores each place using `config/ratings.json`, and writes `data/report.json` (plus a tiny `data/version.json` with just the time).
 3. It publishes the site to GitHub Pages with the fresh report. **Once a day** (the first run from 12:00 UTC) it also commits the report to the repo as a daily snapshot; committing every hour would grow the repo by ~12 MB a day.
-4. In the morning (5–11 AM Pacific), it sends the email alerts; nobody gets more than one a day.
+4. In the morning (5–11 AM Pacific), it sends the email alerts: at most one surf and one snow email a day, only when a place is new or got better. Fridays add a weekend planner.
 5. The page (`index.html` + `js/app.js`) loads `data/report.json` and draws everything in the browser. A page left open checks `data/version.json` every 15 minutes and offers to refresh when there's a newer report.
 
 **One broken source never breaks the page.** Every piece of data is stored as a block like:
@@ -83,12 +83,12 @@ You can't just double-click `index.html`: browsers block `fetch()` and JavaScrip
 
 ## Email and phone alerts (Sign in with Google)
 
-People sign in with Google on the Notifications tab, using the sign-in shared by every app on offthewall.dev ([Supabase](https://supabase.com/), `/shared/auth.js` in the main site repo). Their alert settings, Rider Profile and pins save to their account. Each morning, the GitHub Action sends anyone with a match:
+People sign in with Google on the Notifications tab, using the sign-in shared by every app on offthewall.dev ([Supabase](https://supabase.com/), `/shared/auth.js` in the main site repo). Their alert settings, Rider Profile and pins save to their account. Each morning, the GitHub Action sends anyone with a match (a followed beach rated 4+ today, or 3+ if they chose it, that fits their level and board when set; or an **open** followed mountain getting their inches, 6″ by default, in the next 3 days):
 
 - **an email** to their Google address, or another address they chose and confirmed (the Action emails a confirmation link within the hour), and
 - **a phone or computer notification**, on each device where they turned on "Notify me on this device", even when the app is closed. On iPhone this needs the Home Screen app (iOS 16.4 or later).
 
-**Where it's stored:** the `ssr_users`, `ssr_email_pending` and `ssr_email_confirmations` tables in the site's Supabase project. Their structure, row-level security (each person reaches only their own row; the job-only fields can't be written from a browser) and tests live in the private `offthewall-db` repo, as numbered migrations.
+**Where it's stored:** the `ssr_users`, `ssr_email_pending` and `ssr_email_confirmations` tables in the site's Supabase project. `ssr_users.alert_state` (job-only) remembers what each person was last sent, so a place is only sent again when its rating or snow total goes up. Their structure, row-level security (each person reaches only their own row; the job-only fields can't be written from a browser) and tests live in the private `offthewall-db` repo, as numbered migrations.
 
 **What the Action needs** (repo **Settings → Secrets and variables → Actions**):
 

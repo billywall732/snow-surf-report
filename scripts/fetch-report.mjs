@@ -132,7 +132,20 @@ async function buildSpot(spot, cfg) {
     camUrl: spot.cam_url ?? null,
     camLabel: spot.cam_label ?? null,
   };
-  item.rating = rateSpot(item, surfProfile(cfg, spot.area));
+  const profile = surfProfile(cfg, spot.area);
+  item.rating = rateSpot(item, profile);
+  // The same rating for each forecast day (for "Next days" and the Friday planner),
+  // from that day's waves and session-hour wind. Today keeps the buoy-aware rating above.
+  if (wv.status === 'ok') {
+    const winds = Object.fromEntries((wind.data?.days ?? []).map((d) => [d.date, d]));
+    for (const d of wv.data.days ?? []) {
+      const wd = winds[d.date];
+      d.score = rateSpot({
+        waves: { status: 'ok', data: { heightFt: d.ft, periodS: d.s } },
+        wind: wd ? { status: 'ok', data: { speedMph: wd.mph, relative: wd.relative } } : { status: 'unavailable' },
+      }, profile).score;
+    }
+  }
   return item;
 }
 
