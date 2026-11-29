@@ -288,7 +288,7 @@ function emailPreviews(settings) {
   const waiting = snowWaiting(report, settings, pins(), loadRider());
   const snowiest = [...report.sections.snow.items].sort((a, b) => snowComing(b, 3) - snowComing(a, 3)).slice(0, 3)
     .map((item) => ({ item, inches: snowComing(item, 3), days: (item.forecast?.data?.days ?? []).slice(0, 3).map((d) => ({ date: d.date, inches: d.snowfall ?? 0 })) }));
-  const snowExample = !snowMine.length && !waiting.length;
+  const snowExample = !snowMine.length; // (a snow alert needs at least one alert; waiting-only isn't one)
   const frame = (title, example, email) => h('figure', { class: 'email-preview' },
     h('figcaption', {}, h('b', {}, title), example ? h('span', { class: 'fine' }, ' · example: nothing of yours matches today') : null),
     h('iframe', { title: `${title} preview`, srcdoc: email.html, loading: 'lazy', sandbox: '' }));
