@@ -33,7 +33,7 @@ import { normalizeRider, surfBlockers } from '../../js/recommend.js';
 import { vapidPublicKey } from '../../js/push-config.js';
 import { confirmationEmail, snowAlert, surfAlert, weekendPlanner } from '../../js/email-templates.js';
 
-const SITE_URL = process.env.SITE_URL || 'https://offthewall.dev/snow-surf-report/';
+const SITE_URL = process.env.SITE_URL || 'https://offthewall.dev/snow-surf/'; // short address: redirects to /snow-surf-report/, keeping the #hash
 const dryRunIndex = process.argv.indexOf('--dry-run');
 const dryRun = dryRunIndex !== -1;
 const sample = process.env.SAMPLE === '1';
