@@ -2027,3 +2027,8 @@ dialog.detail { border-radius: 22px; }
 @media (min-width: 960px) { .email-previews { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .email-preview { margin: 0; display: grid; gap: 8px; min-width: 0; }
 .email-preview iframe { width: 100%; height: 640px; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: #f3efe6; }
+
+/* FAQs in the new look */
+.faq { border-radius: var(--radius-sm); background: var(--surface); }
+.faq summary { font-family: var(--display); font-weight: 700; font-size: 16px; }
+.faq[open] summary { color: var(--accent-ink); }
