@@ -107,8 +107,8 @@ export function renderSnow(snowSection) {
 // ---------- Pieces ----------
 
 function seasonPill(season) {
-  let text = 'Season dates TBD';
-  if (season.status === 'open') text = 'Open (per schedule)';
+  let text = 'Open status not checked';
+  if (season.status === 'open') text = season.assumed ? 'Likely open (peak season)' : 'Open (per schedule)';
   else if (season.status === 'closed') {
     text = season.opensOn ? `Opens ${formatShortDate(season.opensOn)}` : 'Closed for the season';
   }
