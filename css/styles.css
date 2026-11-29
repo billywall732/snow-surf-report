@@ -187,7 +187,7 @@ a { color: inherit; text-underline-offset: 2px; }
   color: var(--muted);
 }
 .masthead h1 { font: 750 17px/1 var(--display); letter-spacing: -0.02em; white-space: nowrap; }
-@media (max-width: 420px) { .masthead .updated { display: none; } } /* (the date is in each tab) */
+.masthead .updated { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* short, one line on a phone */
 /* "Updated …" as a small status pill with a green dot */
 .updated {
   display: inline-flex;
@@ -2223,3 +2223,8 @@ dialog.detail .close-button svg.i { width: 20px; height: 20px; }
 .cam-row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cam-row > svg.i:last-child { width: 16px; height: 16px; color: var(--muted); }
 .ctiles:has(> :nth-child(9):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* One orange button per view: the rest are outlined. The header's Sign in is always secondary. */
+.action-button.secondary, .header-sign-in { color: var(--ink); background: transparent; box-shadow: inset 0 0 0 1.5px var(--rule); font-weight: 650; }
+.action-button.secondary:hover, .header-sign-in:hover { background: var(--surface-2); }
+@media (max-width: 420px) { .updated-word { display: none; } }

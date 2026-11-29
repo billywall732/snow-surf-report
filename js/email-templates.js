@@ -10,7 +10,7 @@
 // browsers: tables, inline styles, 600px wide, a <style> block for phones (PHONE) and
 // dark mode. Every emoji sits next to a text label. Cams are links only. No images,
 // no tracking pixels.
-import { layersFor, uvAdvice, wetsuitFor } from './gear.js';
+import { layersFor, uvAdvice, waterTemp, wetsuitFor } from './gear.js';
 
 const LIGHT = { page: '#f3efe6', card: '#fffdf8', ink: '#161513', ink2: '#4a4741', muted: '#6f6b62', rule: '#ddd7c9', tile: '#f1ece1',
   accent: '#14a39a', accentInk: '#0b6b62', accentBg: '#dcefeb', go: '#17803f', goBg: '#e1f0e5', look: '#8a6500', lookBg: '#f4ead0',
@@ -44,6 +44,14 @@ export const compass = (deg) => (deg == null ? '' : COMPASS[Math.round((((deg % 
 // "rated 4 or 5" / "rated 3 or better" / "rated 5"
 const ratedText = (min) => (min >= 5 ? 'rated 5' : min === 4 ? 'rated 4 or 5' : `rated ${min} or better`);
 const verdictWord = (score) => (score >= 4 ? 'a Go' : 'worth a look');
+
+// The Status tile: [label, short value, detail], from the same status as statusText()
+function statusTile(r) {
+  const s = r.season ?? {};
+  if (s.status === 'open') return ['Status', s.assumed ? 'Likely open' : 'Open', s.assumed ? 'peak season' : 'per schedule'];
+  if (s.status === 'closed') return ['Status', 'Closed', s.opensOn ? statusText(r) : 'for the season'];
+  return ['Status', 'Not checked', 'no live feed'];
+}
 
 // Open status in words. Unknown is never worded as closed.
 export function statusText(r) {
@@ -132,7 +140,7 @@ const camLink = (item, label = 'Live cam') => (item.camUrl ? `<div style="paddin
 const fact = (k, v, sub) => `<td width="33%" valign="top" style="width:33.33%;padding:0 3px;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed;"><tr><td class="tile tilepad" height="64" valign="top" style="height:64px;background-color:${c.tile};border-radius:12px;padding:11px 12px;">
   <div class="muted" style="font-family:${FONT};font-size:10.5px;font-weight:700;letter-spacing:0.7px;text-transform:uppercase;color:${c.muted};white-space:nowrap;">${escape(k)}</div>
-  <div class="ink tilev" style="font-family:${FONT};font-size:16px;font-weight:700;color:${c.ink};padding-top:3px;white-space:nowrap;">${escape(v)}</div>
+  <div class="ink tilev" style="font-family:${FONT};font-size:16px;line-height:20px;font-weight:700;color:${c.ink};padding-top:3px;overflow-wrap:anywhere;">${escape(v)}</div>
   <div class="ink2" style="font-family:${FONT};font-size:12.5px;color:${c.ink2};padding-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sub ? escape(sub) : '&nbsp;'}</div>
   </td></tr></table></td>`;
 const tiles = (list) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed;"><tr>${list.map((t) => fact(...t)).join('')}</tr></table>`;
@@ -185,7 +193,7 @@ function surfFacts(spot) {
   const wind = ok(spot.wind) ? spot.wind.data : null;
   const today = wind?.days?.[0];
   const win = today?.window;
-  const sst = w?.seaSurfaceTempF != null ? Math.round(w.seaSurfaceTempF) : null;
+  const sst = waterTemp(spot)?.f ?? null; // buoy first, like the site
   const suit = wetsuitFor(sst, { airF: wind?.airTempF, windMph: wind?.speedMph });
   const uv = uvAdvice(wind?.uvIndexMax);
   const windowText = win?.from != null ? hourRange(win.from, win.to) : null;
@@ -294,13 +302,13 @@ export function snowAlert({ alerts, waiting = [], inches: minInches = 6, lookAhe
     ['&#128197;', 'Best day to go', best?.text],
     ['&#129509;', `What to wear${bestForecast ? ` ${dayLong(bestForecast.date)}` : ''}`, wearText(bestForecast)],
   ];
-  const hero = `${kicker(`&#10052; Fresh snow · ${r.season?.assumed ? 'Likely open' : 'Open'} mountain`)}
+  const hero = `${kicker(`&#10052; Fresh snow · ${cap(statusText(r))}`)}
     ${title(head, `${place(r)}${passName(r) ? ` · ${passName(r)}` : ''} · over the next ${days.length} days`)}</tr></table>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:18px 0 16px 0;table-layout:fixed;"><tr>
       ${days.map((d, i) => dayBar(d, max, i, days.length)).join('')}
     </tr></table>
     ${tiles([
-      ['Status', cap(status), r.season?.assumed ? 'peak season' : 'per schedule'],
+      statusTile(r),
       ['Base', obs?.depthNow != null ? inch(obs.depthNow) : '–', obs ? (r.observed.modelled ? 'modelled' : 'measured') : ''],
       ['Highs', highs.length ? `${Math.min(...highs)}–${Math.max(...highs)}°` : '–', days.length ? `${dayShort(days[0].date)} to ${dayShort(days.at(-1).date)}` : ''],
     ])}

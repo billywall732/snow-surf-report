@@ -286,7 +286,8 @@ function emailPreviews(settings) {
   const surfItems = surfMine.length ? surfMine : [...report.sections.surf.items].sort((a, b) => (b.rating.score ?? 0) - (a.rating.score ?? 0)).slice(0, 3);
   const snowMine = mine.filter((a) => a.kind === 'snow').map((a) => ({ item: byId('snow').get(a.itemId), inches: a.value, days: a.days }));
   const waiting = snowWaiting(report, settings, pins(), loadRider());
-  const snowiest = [...report.sections.snow.items].sort((a, b) => snowComing(b, 3) - snowComing(a, 3)).slice(0, 3)
+  // The example uses only open mountains, like a real snow alert
+  const snowiest = report.sections.snow.items.filter((r) => r.season?.status === 'open').sort((a, b) => snowComing(b, 3) - snowComing(a, 3)).slice(0, 3)
     .map((item) => ({ item, inches: snowComing(item, 3), days: (item.forecast?.data?.days ?? []).slice(0, 3).map((d) => ({ date: d.date, inches: d.snowfall ?? 0 })) }));
   const snowExample = !snowMine.length; // (a snow alert needs at least one alert; waiting-only isn't one)
   const frame = (title, example, email) => h('figure', { class: 'email-preview' },
@@ -297,7 +298,9 @@ function emailPreviews(settings) {
     h('p', { class: 'fine' }, 'Built from today’s report, the same way the morning email is. At most one surf and one snow email a day, only when something is new or got better.'),
     h('div', { class: 'email-previews' },
       frame('Surf alert', !surfMine.length, surfAlert({ top: surfItems[0], others: surfItems.slice(1), min: settings.surfMinRating ?? 4, siteUrl, dateLabel })),
-      frame('Snow alert', snowExample, snowAlert({ alerts: snowExample ? snowiest : snowMine, waiting: snowExample ? [] : waiting, inches: settings.snowInches, lookAhead: settings.snowDays ?? 3, siteUrl, dateLabel }))));
+      snowExample && !snowiest.length
+        ? h('p', { class: 'fine' }, 'Snow alert: no mountain is open yet today, so there’s no example to show.')
+        : frame('Snow alert', snowExample, snowAlert({ alerts: snowExample ? snowiest : snowMine, waiting: snowExample ? [] : waiting, inches: settings.snowInches, lookAhead: settings.snowDays ?? 3, siteUrl, dateLabel }))));
 }
 
 function ruleRow(kind, { icon, title, on, onToggle, summary, warn, editor }) {
@@ -573,7 +576,7 @@ const withTimeout = (promise, ms) => Promise.race([promise, new Promise((r) => s
 function deleteEverything() {
   const signedIn = Boolean(account.user);
   const li = (text) => h('li', {}, text);
-  const cancel = h('button', { type: 'button', class: 'action-button' }, 'Cancel');
+  const cancel = h('button', { type: 'button', class: 'action-button secondary' }, 'Cancel');
   const go = h('button', { type: 'button', class: 'action-button danger-button' }, 'Delete my data');
   const msg = h('p', { class: 'channel-note warn', role: 'alert', hidden: true });
   const dialog = h('dialog', { class: 'detail confirm-delete', 'aria-labelledby': 'confirm-delete-title' },

@@ -8,6 +8,7 @@
 // handles the account part, the same way as your alert settings).
 import { h, state } from './ui.js';
 import { CITIES } from './cities.js';
+import { wetsuitFor } from './gear.js';
 import {
   distanceMi, EMPTY_RIDER, hasSkiRider, normalizeRider, recommend, RIDE_TYPES, SKI_LEVELS, SKI_WANTS, skiFit, skiText, surfFit,
   TRAVEL_MILES, travelLimit, withinTravelRange,
@@ -61,14 +62,11 @@ function homeText(rider, kind) {
   return travelLimit(rider, kind) == null ? `anywhere from ${rider.home.label}` : `within ${travelText(rider, kind)} of ${rider.home.label}`;
 }
 
-// "Coldest water you'll surf": [value ('' = any), label, what you'd wear]
+// "Coldest water you'll surf": [value ('' = any), label, what you'd wear]. The
+// wetsuit words come from gear.js, so one temperature gives one answer everywhere.
 export const WATER_TEMPS = [
   ['', 'Any temperature', ''],
-  [50, '50°F', 'thick wetsuit, boots'],
-  [55, '55°F', '4/3 wetsuit'],
-  [60, '60°F', '3/2 wetsuit'],
-  [65, '65°F', 'spring suit'],
-  [70, '70°F', 'boardshorts'],
+  ...[50, 55, 60, 65, 70].map((f) => [f, `${f}°F`, wetsuitFor(f).suit]),
 ];
 
 // The "How far you'll travel for snow/surf" setting, saved to rider.travelMi[kind].
@@ -196,7 +194,7 @@ function useMyLocation() { locateHome((msg) => { locationMsg = msg; render(); })
 
 function homeCard(rider) {
   const cityOptions = [['', rider.home && !CITIES.some(([n]) => n === rider.home.label) ? `(${rider.home.label})` : 'Choose a city'], ...CITIES.map(([n]) => [n, n])];
-  const locate = h('button', { type: 'button', class: 'action-button', id: 'rider-locate' }, '📍 Use my location');
+  const locate = h('button', { type: 'button', class: 'action-button secondary', id: 'rider-locate' }, '📍 Use my location');
   locate.addEventListener('click', useMyLocation);
   const clear = h('button', { type: 'button', class: 'text-button', id: 'rider-home-clear' }, 'Reset to Pasadena');
   clear.addEventListener('click', () => saveRider({ ...loadRider(), home: EMPTY_RIDER.home, homeExplicit: false }));
