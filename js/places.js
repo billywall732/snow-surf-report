@@ -253,12 +253,17 @@ export function createPlacesTab(opts) {
     const { item } = pick;
     const more = h('button', { type: 'button', class: 'btn sm ghost hero-more' }, 'Details', ico('right'));
     more.addEventListener('click', () => openDetail(item.id));
-    const reasons = [...pick.blockers.map((b) => h('span', { class: 'no' }, ico('x'), b)), ...pick.reasons.slice(0, 3).map((r) => h('span', {}, ico('check'), r))];
-    const up = (item.rating.factors ?? []).filter((f) => f.startsWith('+')).map((f) => f.replace(/^\+\d\s*/, '')).slice(0, 2);
+    // Fit chips, minus any fact a tile below already shows (opts.inTiles)
+    const fits = pick.reasons.filter((r) => !opts.inTiles?.(r));
+    const reasons = [...pick.blockers.map((b) => h('span', { class: 'no' }, ico('x'), b)), ...fits.slice(0, 3).map((r) => h('span', {}, ico('check'), r))];
+    // "Rated 4 for fresh snow, snow on the way": the amounts are in the tiles, so drop "(13″ / 48h)"
+    const up = (item.rating.factors ?? []).filter((f) => f.startsWith('+')).map((f) => f.replace(/^\+\d\s*/, '').replace(/\s*\([^)]*\)$/, '')).slice(0, 2);
+    // A Skip day: say so, rather than "Picked for you"
+    const slow = !isSurf && vkey(item) === 'skip';
     const wk = opts.week(item);
     return h('article', { class: 'card pick hero' },
       h('div', { class: 'pick-top' },
-        h('span', { class: 'kicker' }, ico(isSurf ? 'wave' : 'snow'), pick.mine ? 'Picked for you' : `Best ${key} today`),
+        h('span', { class: 'kicker' }, ico(isSurf ? 'wave' : 'snow'), slow ? 'Slow day · best near you' : pick.mine ? 'Picked for you' : `Best ${key} today`),
         vpill(item)),
       h('div', { class: 'pick-main' },
         ring(item, 62),

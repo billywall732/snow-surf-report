@@ -2270,3 +2270,12 @@ dialog.detail .close-button svg.i { width: 20px; height: 20px; }
 .about-list .i { width: 16px; height: 16px; color: var(--muted); margin-top: 2px; }
 .about-list .ab-k { color: var(--muted); }
 @media (max-width: 420px) { .about-list li { grid-template-columns: 18px 102px 1fr; } }
+
+/* Device notifications: the result line flashes after a tap, so a tap always shows something */
+.channel-note.flash { animation: note-flash 1.6s ease-out; border-radius: 6px; }
+@keyframes note-flash { from { background: color-mix(in srgb, var(--look) 35%, transparent); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .channel-note.flash { animation: none; outline: 2px solid var(--look); outline-offset: 2px; } }
+/* iPhone Safari: Add to Home Screen steps instead of the switch */
+.a2hs-steps { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; color: var(--ink); }
+.a2hs-ico { display: inline-flex; vertical-align: -3px; color: var(--accent-ink); }
+.a2hs-ico .i { width: 16px; height: 16px; }
