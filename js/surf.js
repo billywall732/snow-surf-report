@@ -3,7 +3,7 @@
 import { svg, timeChart } from './charts.js';
 import { setTideLevel } from './background.js';
 import { createPlacesTab, stateFilter } from './places.js';
-import { notifyButton } from './alerts.js';
+import { nextAlertCard, notifyButton } from './alerts.js';
 import { inRangeBestBetCard, loadRider, openProfile, recommendPill } from './rider.js';
 import { distanceMi, surfBlockers } from './recommend.js';
 import { uvAdvice, wetsuitFor } from './gear.js';
@@ -89,6 +89,7 @@ export function renderSurf(surfSection) {
     afterMine: (pinnedIds) => [drawTideCard(pinnedIds)],
     mapIcon: 'wave',
     mapLabel: 'surf spots',
+    after: () => nextAlertCard('surf'),
   });
   // When your levels/boards change (here or on the Notifications page), re-filter.
   onProfileChange(() => tab.refreshList());

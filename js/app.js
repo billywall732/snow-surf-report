@@ -142,23 +142,24 @@ function setupMoreMenu() {
   });
 }
 
-// Light/dark toggle: one button that flips between the two. Until you press it,
-// the page follows your phone/computer setting; after that, your choice is saved.
-// The choice is stored as data-theme on <html>, which the CSS reads.
+// Theme button: light -> dark -> blueprint -> light (the three offthewall.dev modes).
+// Until you press it, the page follows your phone/computer setting; after that,
+// your choice is saved. It's stored as data-theme on <html>, which the CSS reads.
 const THEME_KEY = 'ssr-theme';
 const systemDark = matchMedia('(prefers-color-scheme: dark)');
 const currentTheme = () => document.documentElement.dataset.theme ?? (systemDark.matches ? 'dark' : 'light');
+const NEXT_THEME = { light: 'dark', dark: 'blueprint', blueprint: 'light' };
+const THEME_LABEL = { light: ['☀', 'Light'], dark: ['☾', 'Dark'], blueprint: ['▦', 'Blueprint'] };
 
 function setupThemeToggle() {
   const button = document.getElementById('theme-toggle');
   const label = () => {
-    const next = currentTheme() === 'dark' ? 'light' : 'dark';
-    button.querySelector('.theme-icon').textContent = next === 'dark' ? '☾' : '☀';
-    button.querySelector('.theme-text').textContent = next === 'dark' ? 'Dark' : 'Light';
-    button.setAttribute('aria-label', `Switch to ${next} mode`);
+    const next = NEXT_THEME[currentTheme()];
+    [button.querySelector('.theme-icon').textContent, button.querySelector('.theme-text').textContent] = THEME_LABEL[next];
+    button.setAttribute('aria-label', `Switch to ${THEME_LABEL[next][1].toLowerCase()} mode`);
   };
   button.addEventListener('click', () => {
-    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    const next = NEXT_THEME[currentTheme()];
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem(THEME_KEY, next); } catch { /* private mode: not remembered */ }
     label();

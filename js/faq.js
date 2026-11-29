@@ -39,7 +39,7 @@ const FAQ = [
       'Ratings look at today’s morning session (7 AM). Forecasts go 7 days out: use “Look ahead” in the All mountains / All beaches list, or in each alert, to look 3, 5 or 7 days ahead.',
     ]],
     ['How do I get around?', [
-      'Use the bar at the bottom: Snow and Surf for conditions, Notifications for alerts, Profile for how you ride, and More for light/dark mode, animations and these FAQs.',
+      'Use the bar at the bottom (on a computer, down the left side): Snow and Surf for conditions, Notifications for alerts, Profile for how you ride, and More for light, dark or blueprint mode, animations and these FAQs.',
     ]],
     ['What’s the “Start Shredding” screen?', [
       'The welcome screen you see when you first open the site: it loads today’s report and shows the best snow and surf of the day. It appears once per visit (not on every reload), and links straight to a mountain or beach skip it.',
@@ -47,6 +47,7 @@ const FAQ = [
     ]],
     ['What is the Rider Profile?', [
       'Tell the app whether you ski or snowboard, your level (Beginner to Expert), what you’re after (powder, groomers, terrain parks, steeps), your pass, how you surf, the coldest water you’ll surf and where you’re coming from.',
+      'New here? The first visit asks a few questions, one at a time, only for the sports you pick. On the Profile tab, “Walk me through it” on the Surfing or Skiing card asks just that sport’s questions again.',
       'It powers the “Recommended Mountains For You” and “Recommended Beaches For You” pills on the Snow and Surf tabs, the “For you” notes in each detail view, and “near me” alerts. Snowboarders never get skiers-only mountains (like Alta and Deer Valley) in their picks or alerts.',
     ]],
     ['How are “Recommended for you” picks chosen?', [
@@ -59,7 +60,8 @@ const FAQ = [
       'If all 4 are taken, you’ll be asked which one to replace. Your pins are saved on this device.',
     ]],
     ['How do I see more detail about a place?', [
-      'Tap its tile, its name in the list, or its icon on the map. The detail view shows why it got its rating, the forecast, charts and where the data comes from.',
+      'Tap its tile, its row in the list, or its icon on the map. The detail view shows why it got its rating, the forecast, charts and where the data comes from. On a phone it slides up from the bottom.',
+      'The list is grouped into Go and Worth a look; places rated Skip or not open fold under “Show N more” (searching shows everything).',
       'Close it with ✕, the Back button, or by tapping outside it.',
     ]],
     ['How do I use the map?', [
@@ -116,6 +118,7 @@ const FAQ = [
     ['How do alerts work?', [
       'On the Notifications tab, “What to alert me about” has one line each for snow and surf; tap Change to pick how many inches and which mountains or beaches. With “… I choose”, tap Choose to pick from a list you can search and filter by area, pass, chosen/pinned/near you, and sort A–Z or closest first. “Near me” covers every place within how far you’ll travel for that sport (set separately for snow and surf in your Rider Profile).',
       'Anything that matches is listed there, and the Notifications tab shows a red badge with the count.',
+      '“What the emails look like” shows the real surf and snow emails built from today’s report. If nothing of yours matches, it uses the best beaches and snowiest mountains as an example. The Friday weekend planner has its own on/off switch.',
     ]],
     ['Can I get alerts by email?', [
       'Yes. Tap Sign in (top right, or on the opening screen) and sign in with Google. Each morning (around 5 AM Pacific) you can get a surf email (a beach you follow rated 4 or 5, or 3 if you choose) and a snow email (an open mountain you follow getting your inches). That’s at most one of each a day, and only when something is new or got better. Mountains not confirmed open wait for Friday’s weekend planner, which covers surf and snow together.',
@@ -151,8 +154,9 @@ const FAQ = [
 export function renderFaq() {
   const panel = document.getElementById('panel-faq');
   panel.replaceChildren(
-    h('div', { class: 'section-head' },
-      h('h2', {}, 'FAQs'),
+    h('div', { class: 'page-head' },
+      h('p', { class: 'eyebrow' }, 'Help'),
+      h('h1', {}, 'FAQs'),
       h('p', { class: 'fine' }, 'How to use the app, and answers to common questions.')),
     // ("..." spreads the list: the browser's replaceChildren() takes separate items, not a list)
     ...FAQ.map(([group, items]) => h('section', { class: 'faq-group' },

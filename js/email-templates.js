@@ -5,11 +5,12 @@
 //   confirmationEmail  "confirm your address"
 // `push` is the one phone notification that goes with an alert email.
 //
+// Shared by scripts/email/send-emails.mjs and the previews on the Notifications tab.
 // Design: design/redesign/.../src/emails.mjs (approved). Email apps are pickier than
 // browsers: tables, inline styles, 600px wide, a <style> block for phones (PHONE) and
 // dark mode. Every emoji sits next to a text label. Cams are links only. No images,
 // no tracking pixels.
-import { layersFor, uvAdvice, wetsuitFor } from '../../js/gear.js';
+import { layersFor, uvAdvice, wetsuitFor } from './gear.js';
 
 const LIGHT = { page: '#f3efe6', card: '#fffdf8', ink: '#161513', ink2: '#4a4741', muted: '#6f6b62', rule: '#ddd7c9', tile: '#f1ece1',
   accent: '#14a39a', accentInk: '#0b6b62', accentBg: '#dcefeb', go: '#17803f', goBg: '#e1f0e5', look: '#8a6500', lookBg: '#f4ead0',

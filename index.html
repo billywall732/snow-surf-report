@@ -6,7 +6,7 @@
   <title>Snow and Surf Report</title>
   <meta name="description" content="Hourly snow conditions at every US Ikon and Epic Pass mountain and surf at 52 US surf spots, with a simple should-I-go rating.">
   <meta name="color-scheme" content="light dark">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 22c4-4 8-4 12 0s8 4 12 0 4-2 4-2v10H2z' fill='%232a78d6'/%3E%3Cpath d='M6 16 16 3l10 13z' fill='%2352514e'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 22c4-4 8-4 12 0s8 4 12 0 4-2 4-2v10H2z' fill='%2314a39a'/%3E%3Cpath d='M6 16 16 3l10 13z' fill='%2352514e'/%3E%3C/svg%3E">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-180.png">
   <meta name="apple-mobile-web-app-title" content="Snow and Surf">
@@ -16,13 +16,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" media="print" onload="this.media='all'">
+  <!-- The Off the Wall brand fonts (headings, body). Same non-blocking load. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..700&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="css/styles.css">
   <script>
-    // Apply a saved light/dark choice before the page draws, so it never flashes
-    // the wrong colors. (No saved choice = follow the phone/computer setting.)
+    // Apply a saved light/dark/blueprint choice before the page draws, so it never
+    // flashes the wrong colors. (No saved choice = follow the phone/computer setting.)
     try {
       const theme = localStorage.getItem('ssr-theme');
-      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      if (['light', 'dark', 'blueprint'].includes(theme)) document.documentElement.dataset.theme = theme;
     } catch { /* storage blocked: follow the system */ }
 
     // The landing screen: show it on the first visit of a browser session, but not
@@ -119,11 +121,12 @@
 
   <header class="masthead">
     <div class="masthead-top">
-      <p class="kicker">Snow &amp; surf conditions · updated hourly</p>
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 15c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 5 3M2 20c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 5 3M7 9l5-6 5 6" /></svg></span>
+      <h1>Snow &amp; Surf</h1>
+      <p class="updated" id="updated">Loading the latest report…</p>
+      <span class="spacer"></span>
       <div class="account-slot" id="account-slot"></div>
     </div>
-    <h1>Snow and Surf Report</h1>
-    <p class="updated" id="updated">Loading the latest report…</p>
   </header>
 
   <!-- The tabs: pinned along the bottom of the screen at every width, like a phone app

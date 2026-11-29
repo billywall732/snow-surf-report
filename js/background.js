@@ -69,7 +69,7 @@ const darkMode = matchMedia('(prefers-color-scheme: dark)');
 // Colors for each scene in light and dark mode.
 const PALETTE = {
   light: {
-    snowSky: ['#c6d4e2', '#dfe7ee', '#eef1f3'],
+    snowSky: ['#c6d4e2', '#dfe7ee', '#f3efe6'],
     ridgeFar: 'rgba(110, 130, 158, 0.22)',
     ridgeNear: 'rgba(90, 110, 138, 0.26)',
     flake: 'rgba(255, 255, 255, 1)',
@@ -77,13 +77,13 @@ const PALETTE = {
     snowfield: 'rgba(250, 252, 255, 0.85)',
     rider: '#1f2933',
     jacket: '#d95926',
-    surfSky: ['#e3eff6', '#f1f6f8', '#f9f9f7'],
+    surfSky: ['#e3eff6', '#f1f6f8', '#f3efe6'],
     water: ['rgba(42, 120, 214, 0.10)', 'rgba(42, 120, 214, 0.16)', 'rgba(30, 100, 190, 0.22)'],
     foam: 'rgba(255, 255, 255, 0.9)',
     board: '#fbf7ec',
   },
   dark: {
-    snowSky: ['#0b1420', '#0d121a', '#0d0d0d'],
+    snowSky: ['#0b1420', '#0d121a', '#121110'],
     ridgeFar: 'rgba(120, 145, 180, 0.10)',
     ridgeNear: 'rgba(140, 165, 200, 0.14)',
     flake: 'rgba(235, 242, 250, 0.75)',
@@ -91,18 +91,33 @@ const PALETTE = {
     snowfield: 'rgba(200, 215, 235, 0.14)',
     rider: '#dfe7f0',
     jacket: '#eb6834',
-    surfSky: ['#08131d', '#0b1016', '#0d0d0d'],
+    surfSky: ['#08131d', '#0b1016', '#121110'],
     water: ['rgba(57, 135, 229, 0.10)', 'rgba(57, 135, 229, 0.15)', 'rgba(57, 135, 229, 0.22)'],
     foam: 'rgba(220, 235, 250, 0.55)',
     board: '#e9e2d0',
+  },
+  // Blueprint: pale lines on drafting blue
+  blueprint: {
+    snowSky: ['#0f3566', '#113a70', '#123f7a'],
+    ridgeFar: 'rgba(226, 238, 255, 0.12)',
+    ridgeNear: 'rgba(226, 238, 255, 0.18)',
+    flake: 'rgba(242, 247, 255, 0.8)',
+    flakeEdge: 'rgba(0, 0, 0, 0)',
+    snowfield: 'rgba(226, 238, 255, 0.18)',
+    rider: '#f2f7ff',
+    jacket: '#ffd3b5',
+    surfSky: ['#0f3566', '#113a70', '#123f7a'],
+    water: ['rgba(143, 240, 226, 0.10)', 'rgba(143, 240, 226, 0.15)', 'rgba(143, 240, 226, 0.22)'],
+    foam: 'rgba(242, 247, 255, 0.6)',
+    board: '#f2f7ff',
   },
 };
 // The page's theme switch (data-theme on <html>) wins; "Auto" follows the system.
 function isDark() {
   const theme = document.documentElement.dataset.theme;
-  return theme ? theme === 'dark' : darkMode.matches;
+  return theme ? theme !== 'light' : darkMode.matches; // blueprint draws like dark
 }
-const colors = () => PALETTE[isDark() ? 'dark' : 'light'];
+const colors = () => PALETTE[document.documentElement.dataset.theme === 'blueprint' ? 'blueprint' : isDark() ? 'dark' : 'light'];
 
 // Called by app.js when the theme switch changes, so a still picture repaints.
 export function refreshBackground() {

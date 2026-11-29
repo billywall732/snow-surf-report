@@ -14,7 +14,7 @@
 // Morning runs only (MORNING=1, set by the workflow 5-11 AM Pacific):
 //   - For each signed-in person, works out their alerts with the SAME rules the app
 //     uses (js/alert-rules.js) and, only when something is new, emails them (at most
-//     one surf and one snow email a day; designs in templates.mjs) with one phone
+//     one surf and one snow email a day; designs in js/email-templates.js) with one phone
 //     notification per email. Fridays add the weekend planner (email only).
 //
 // Real runs need these (see README "Email and phone alerts"):
@@ -31,7 +31,7 @@ import { computeAlerts, DEFAULT_SETTINGS, snowComing, snowWaiting, watching } fr
 import { fitDays, hasProfile } from '../../js/fit.js';
 import { normalizeRider, surfBlockers } from '../../js/recommend.js';
 import { vapidPublicKey } from '../../js/push-config.js';
-import { confirmationEmail, snowAlert, surfAlert, weekendPlanner } from './templates.mjs';
+import { confirmationEmail, snowAlert, surfAlert, weekendPlanner } from '../../js/email-templates.js';
 
 const SITE_URL = process.env.SITE_URL || 'https://offthewall.dev/snow-surf-report/';
 const dryRunIndex = process.argv.indexOf('--dry-run');
