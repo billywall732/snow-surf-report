@@ -2,7 +2,7 @@
 // detail view, map) come from places.js.
 import { dayChart, svg, timeChart } from './charts.js';
 import { setTideLevel } from './background.js';
-import { createPlacesTab, stateFilter } from './places.js';
+import { createPlacesTab, stateFilter, tilesEl } from './places.js';
 import { arrow, ico } from './icons.js';
 import { nextAlertCard, notifyButton } from './alerts.js';
 import { loadRider, openProfile } from './rider.js';
@@ -11,7 +11,7 @@ import { uvAdvice, waterTemp, wetsuitFor } from './gear.js';
 import { fitDays, hasProfile, onProfileChange, profileText, setSkills } from './skill.js';
 import {
   add, chartSlot, compass, dataTable, drawCharts, formatShortDate, formatTime,
-  h, num, ok, stat, unavailable,
+  h, num, ok, unavailable,
 } from './ui.js';
 
 const AREAS = ['Southern California', 'Central & NorCal', 'Pacific Northwest', 'Hawaii', 'Gulf Coast', 'Southeast', 'Mid-Atlantic', 'Northeast'];
@@ -280,30 +280,25 @@ function gear(s) {
 }
 
 // "Wetsuit" and "UV index" rows for a facts list (long = with the tips)
-function gearFacts(s, { long = false } = {}) {
-  const g = gear(s);
-  return [
-    h('dt', {}, 'Wetsuit'),
-    h('dd', {}, g.suit ? [h('strong', {}, g.suit.suit), long ? ` — ${g.suit.note}` : ''] : 'No water temperature today'),
-    h('dt', {}, 'UV index'),
-    h('dd', {}, g.uv != null
-      ? [h('span', { class: `uv uv-${g.uvTip.level.toLowerCase().replace(' ', '-')}` }, `${Math.round(g.uv)} ${g.uvTip.level}`), long ? ` — ${g.uvTip.note}` : '']
-      : '—'),
-  ];
-}
-
 // The detail view's "What to wear" section
 function gearSection(s) {
   const g = gear(s);
   const hour = section.sessionHour ?? 7;
   return [
     h('h4', {}, 'What to wear'),
-    h('div', { class: 'stats' },
-      stat('Water', g.t ? `${g.t.f}°F${g.t.modelled ? '*' : ''}` : '—'),
-      stat(`Air at ${hour} AM`, g.air != null ? `${g.air}°F` : '—'),
-      stat('Air high', g.airHigh != null ? `${g.airHigh}°F` : '—'),
-      stat('UV max', g.uv != null ? String(Math.round(g.uv)) : '—')),
-    h('dl', { class: 'facts' }, gearFacts(s, { long: true })),
+    tilesEl([
+      { k: 'Water', icon: ico('drop'), c: 'var(--water)', v: g.t ? `${g.t.f}°${g.t.modelled ? '*' : ''}` : '—', s: g.t?.modelled ? 'modelled' : 'buoy' },
+      { k: `Air ${hour} AM`, icon: ico('temp'), c: 'var(--look)', v: g.air != null ? `${g.air}°` : '—', s: 'session start' },
+      { k: 'Air high', icon: ico('sun'), c: 'var(--look)', v: g.airHigh != null ? `${g.airHigh}°` : '—', s: 'today' },
+      { k: 'UV max', icon: ico('sun'), v: g.uv != null ? String(Math.round(g.uv)) : '—', s: g.uvTip?.level ?? '', tone: g.uv >= 6 ? 'warn' : '' },
+    ]),
+    h('div', { class: 'wear-rows' },
+      h('div', { class: 'wear-row' }, h('span', { class: 'wr-i' }, ico('drop')), h('span', { class: 'wr-k' }, 'Wetsuit'),
+        h('span', { class: 'wr-v' }, g.suit ? [h('strong', {}, g.suit.suit), ` — ${g.suit.note}`] : 'No water temperature today')),
+      h('div', { class: 'wear-row' }, h('span', { class: 'wr-i' }, ico('sun')), h('span', { class: 'wr-k' }, 'UV'),
+        h('span', { class: 'wr-v' }, g.uv != null
+          ? [h('span', { class: `uv uv-${g.uvTip.level.toLowerCase().replace(' ', '-')}` }, `${Math.round(g.uv)} ${g.uvTip.level}`), ` — ${g.uvTip.note}`]
+          : '—'))),
     h('p', { class: 'fine' }, 'Wetsuit from a common water-temperature chart; UV is today’s peak (usually around midday). Everyone runs a little warmer or colder.'),
   ];
 }
@@ -330,11 +325,11 @@ function detailBody(s) {
   return [
     h('h4', {}, 'Conditions'),
     t?.modelled ? h('p', { class: 'fine' }, '* Water temperature is modelled; no buoy reading.') : null,
-    h('dl', { class: 'facts' },
-      h('dt', {}, 'Wind'), h('dd', {}, windText(s)),
+    h('ul', { class: 'about-list' },
+      iconRow('wind', 'Wind', windText(s)),
       // A rule of thumb (light wind, warm air), so only ever "likely"
-      ok(s.wind) && s.wind.data.bugs === 'likely' ? [h('dt', {}, 'Bugs'), h('dd', {}, 'Kelp flies likely: light wind and warm air')] : null,
-      h('dt', {}, 'Buoy'), h('dd', {}, buoyText(s))),
+      ok(s.wind) && s.wind.data.bugs === 'likely' ? iconRow('sun', 'Bugs', 'Kelp flies likely: light wind and warm air') : null,
+      iconRow('wave', 'Buoy', buoyText(s))),
     forYou(s),
     gearSection(s),
     directionCompass(s),
@@ -342,15 +337,18 @@ function detailBody(s) {
     h('h4', {}, "Today's tide"),
     ok(st) ? [tideChart(st), h('p', { class: 'fine' }, `${st.name} station, feet above ${st.data.datum}, local time.`)] : unavailable('Tide predictions', st),
     h('h4', {}, 'About'),
-    h('dl', { class: 'facts' },
-      h('dt', {}, 'Faces'), h('dd', {}, s.beachFacingDeg != null ? `${compass(s.beachFacingDeg)} (${s.beachFacingDeg}°)` : '—'),
-      h('dt', {}, 'Best for'), h('dd', {}, s.minLevel ? `${section.skills.levels[s.minLevel].label} surfers and up${s.minLevelNote ? ` — ${s.minLevelNote}` : ''}` : 'All levels (in the right conditions)'),
-      h('dt', {}, 'Tide station'), h('dd', {}, st ? `${st.name} (${s.tideStation})` : '—'),
-      h('dt', {}, 'Wave model'), h('dd', {}, ok(s.waves) ? `Open-Meteo grid point ${s.waves.data.gridPoint.lat.toFixed(2)}, ${s.waves.data.gridPoint.lon.toFixed(2)}` : '—'),
-      h('dt', {}, 'Location'), h('dd', {}, `${s.lat.toFixed(3)}, ${s.lon.toFixed(3)}`),
-      h('dt', {}, 'Fetched'), h('dd', {}, ok(s.waves) ? new Date(s.waves.fetchedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '—')),
+    h('ul', { class: 'about-list' },
+      iconRow('compass', 'Faces', s.beachFacingDeg != null ? `${compass(s.beachFacingDeg)} (${s.beachFacingDeg}°)` : '—'),
+      iconRow('user', 'Best for', s.minLevel ? `${section.skills.levels[s.minLevel].label} surfers and up${s.minLevelNote ? ` — ${s.minLevelNote}` : ''}` : 'All levels (in the right conditions)'),
+      iconRow('tide', 'Tide station', st ? `${st.name} (${s.tideStation})` : '—'),
+      iconRow('layers', 'Wave model', ok(s.waves) ? `Open-Meteo grid point ${s.waves.data.gridPoint.lat.toFixed(2)}, ${s.waves.data.gridPoint.lon.toFixed(2)}` : '—'),
+      iconRow('pin', 'Location', `${s.lat.toFixed(3)}, ${s.lon.toFixed(3)}`),
+      iconRow('clock', 'Fetched', s.waves?.fetchedAt ? new Date(s.waves.fetchedAt).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', dateStyle: 'medium', timeStyle: 'short' }) + ' PT' : '—')),
   ];
 }
+
+// One icon row, like the snow sheet's About list
+const iconRow = (icon, k, v) => h('li', {}, ico(icon), h('span', { class: 'ab-k' }, k), h('span', { class: 'ab-v' }, v));
 
 // Wave height for every hour of today, with period and wind in the tooltip.
 function hourlyChart(s) {

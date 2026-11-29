@@ -41,7 +41,7 @@ function seasonStatus(resort) {
   else if (s.closesOn && today > s.closesOn) status = 'closed';
   else if (s.opensOn) status = 'open';
   else if (inPeakSeason(today)) { status = 'open'; assumed = true; }
-  return { status, assumed, opensOn: s.opensOn ?? null, closesOn: s.closesOn ?? null, note: s.note ?? s.todo ?? null, source: 'config' };
+  return { status, assumed, opensOn: s.opensOn ?? null, closesOn: s.closesOn ?? null, note: s.note ?? s.todo ?? null, source: 'config', sourceUrl: s.source ?? null };
 }
 
 async function buildResort(resort, cfg) {

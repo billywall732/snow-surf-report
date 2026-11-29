@@ -2258,11 +2258,12 @@ dialog.detail .close-button svg.i { width: 20px; height: 20px; }
 .fy-chip.down .i { color: var(--look); }
 .terrain-bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--surface-2); margin: 4px 0 6px; }
 .t-green { background: #2e9e4f; } .t-blue { background: #2f63c4; } .t-black { background: var(--ink); } /* (ink flips in dark mode, so black runs stay visible) */
+[data-theme="blueprint"] .t-blue { background: #7fa8f0; } /* (the default blue disappears on the blueprint sheet) */
 .terrain-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
 .terrain-key span { display: inline-flex; align-items: center; gap: 6px; }
 .terrain-key i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .wear-rows { display: grid; gap: 6px; margin: 10px 0; }
-.wear-row { display: grid; grid-template-columns: 28px 56px 1fr; align-items: center; gap: 8px; font-size: 14px; }
+.wear-row { display: grid; grid-template-columns: 28px 70px 1fr; align-items: center; gap: 8px; font-size: 14px; }
 .wear-row .wr-i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--surface-2); color: var(--snowc); }
 .wear-row .wr-k { font-weight: 650; color: var(--ink-2); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
 .about-list { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 6px; font-size: 14px; }

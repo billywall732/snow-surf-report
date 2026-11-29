@@ -112,7 +112,11 @@ export function renderSnow(snowSection) {
 // ---------- The redesign's tiles, week and row numbers ----------
 
 const inch = (v) => (v == null ? '—' : `${Number(v) >= 10 ? Math.round(v) : Math.round(v * 10) / 10}″`);
-const statusText = (season) => (season.status === 'open' ? (season.assumed ? 'Likely open (peak season)' : 'Open') : season.status === 'closed' ? 'Closed' : 'Open status not checked');
+// Nothing checks live status, so a passed opening date reads "Season started", never "Open"
+const startedText = (season) => `Season started ${formatShortDate(season.opensOn)} · not live-checked`;
+// Closed before an announced opening date (not after the season ended) reads "Opens Dec 5"
+const beforeOpening = (s) => Boolean(s.opensOn && s.opensOn > new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }));
+const statusText = (season) => (season.status === 'open' ? (season.assumed ? 'Likely open (peak season)' : startedText(season)) : season.status === 'closed' ? (beforeOpening(season) ? `Opens ${formatShortDate(season.opensOn)}` : 'Closed for the season') : 'Open status not checked');
 
 // Snowfall for the next 7 days (bold on days with 2″ or more)
 function snowWeek(r) {
@@ -137,9 +141,13 @@ function snowTiles(r) {
     { k: 'Wind', icon: ico('wind'), v: d0 ? `${d0.windMax} mph` : '—', s: d0 ? `Gusts ${d0.gustMax}` : '', tone: d0?.gustMax >= 40 ? 'warn' : '' },
     { k: 'Steep', icon: ico('mountain'), v: adv != null ? `${adv}%` : '—', s: 'advanced' },
     s.status === 'open'
-      ? { k: 'Status', icon: ico('flag'), c: 'var(--go)', v: 'Open', s: s.assumed ? 'peak season' : 'per schedule', tone: 'good' }
+      ? (s.assumed
+        ? { k: 'Status', icon: ico('flag'), c: 'var(--go)', v: 'Likely open', s: 'peak season' }
+        : { k: 'Status', icon: ico('flag'), c: 'var(--go)', v: 'Started', s: `${formatShortDate(s.opensOn)} · not live-checked` })
       : s.status === 'closed'
-        ? { k: 'Status', icon: ico('flag'), c: 'var(--look)', v: 'Closed', s: s.opensOn ? `opens ${formatShortDate(s.opensOn)}` : 'for the season', tone: 'warn' }
+        ? (beforeOpening(s)
+          ? { k: 'Status', icon: ico('flag'), c: 'var(--look)', v: 'Opens', s: formatShortDate(s.opensOn) }
+          : { k: 'Status', icon: ico('flag'), c: 'var(--look)', v: 'Closed', s: 'for the season', tone: 'warn' })
         : { k: 'Status', icon: ico('flag'), v: '—', s: 'not checked' },
   ];
 }
@@ -148,9 +156,9 @@ function snowTiles(r) {
 
 function seasonPill(season) {
   let text = 'Open status not checked';
-  if (season.status === 'open') text = season.assumed ? 'Likely open (peak season)' : 'Open (per schedule)';
+  if (season.status === 'open') text = season.assumed ? 'Likely open (peak season)' : startedText(season);
   else if (season.status === 'closed') {
-    text = season.opensOn ? `Opens ${formatShortDate(season.opensOn)}` : 'Closed for the season';
+    text = beforeOpening(season) ? `Opens ${formatShortDate(season.opensOn)}` : 'Closed for the season';
   }
   return h('span', { class: `pill pill-${season.status}` }, text);
 }
@@ -292,11 +300,22 @@ function detailBody(r) {
       (r.passes ?? []).map((p) => aboutRow('star', `${p.pass} Pass`, p.access)),
       aboutRow('flag', 'Terrain parks', r.terrainParks === true ? 'Yes' : r.terrainParks === false ? 'No' : 'Not listed'),
       aboutRow('board', 'Snowboarding', r.skiersOnly ? 'Not allowed (skiers only)' : 'Allowed'),
-      aboutRow('cal', 'Season', r.season.opensOn ? `Opens ${formatShortDate(r.season.opensOn)}` : 'Dates not set'),
+      aboutRow('cal', 'Season', seasonText(r.season)),
       aboutRow('layers', 'Snow data', station),
       aboutRow('pin', 'Location', `${r.lat.toFixed(3)}, ${r.lon.toFixed(3)}`),
-      aboutRow('clock', 'Fetched', ok(fc) ? new Date(fc.fetchedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '—')),
+      aboutRow('clock', 'Fetched', fc?.fetchedAt ? new Date(fc.fetchedAt).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', dateStyle: 'medium', timeStyle: 'short' }) + ' PT' : '—')),
   ];
+}
+
+// "Started Nov 23 · closes Apr 19 (announcement)", from the dates in config/locations.json
+function seasonText(s) {
+  if (!s.opensOn && !s.closesOn) return 'Dates not announced';
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+  const parts = [
+    s.opensOn ? `${s.opensOn <= today ? 'Started' : 'Opens'} ${formatShortDate(s.opensOn)}` : null,
+    s.closesOn ? `closes ${formatShortDate(s.closesOn)}` : 'closing date not announced',
+  ].filter(Boolean);
+  return [parts.join(' · '), s.sourceUrl ? [' (', h('a', { href: s.sourceUrl, target: '_blank', rel: 'noopener' }, 'announcement'), ')'] : null];
 }
 
 const aboutRow = (icon, k, v) => h('li', {}, ico(icon), h('span', { class: 'ab-k' }, k), h('span', { class: 'ab-v' }, v));
