@@ -13,7 +13,7 @@
 //     send it to another address once you confirm it.
 // Without signing in, settings are saved in this browser only.
 import { h } from './ui.js';
-import { computeAlerts, DEFAULT_SETTINGS, LOOK_AHEAD, watching } from './alert-rules.js';
+import { computeAlerts, DEFAULT_SETTINGS, LOOK_AHEAD, SURF_RATINGS, watching } from './alert-rules.js';
 import { hasProfile, loadProfile, onProfileChange, profileText, saveProfile } from './skill.js';
 import { loadRider, onRiderChange, openProfile, saveRider } from './rider.js';
 import { distanceMi, normalizeRider, travelLimit, withinReach } from './recommend.js';
@@ -371,16 +371,13 @@ function render() {
     title: 'Surf alerts',
     on: settings.surfOn,
     onToggle: (on) => update({ surfOn: on }),
-    warn: !hasProfile(),
-    summary: hasProfile()
-      ? `Waves that fit you (${profileText()}) in the next ${settings.surfDays ?? 3} days, at ${scopeText('surf', settings, rider)}`
-      : ['Pick your level and board to get surf alerts. ', profileLink()],
+    summary: `Rated ${settings.surfMinRating ?? 4}+ today${hasProfile() ? ` and fits you (${profileText()})` : ''}, at ${scopeText('surf', settings, rider)}`,
     editor: [
       h('p', { class: 'fine' }, hasProfile()
-        ? `Waves that fit ${article} ${profileText()} (at ${report.sections.surf.sessionHour ?? 7} AM each day)${waterNote}.`
-        : 'Your level and board are set in your Rider Profile.'),
+        ? `Also only waves that fit ${article} ${profileText()} (at ${report.sections.surf.sessionHour ?? 7} AM each day)${waterNote}.`
+        : ['Set your level and board to only get waves that fit you. ', profileLink()]),
       h('div', { class: 'list-controls' },
-        select('alerts-surf-days', 'Look ahead', LOOK_AHEAD.map((n) => [n, `Next ${n} days`]), settings.surfDays ?? 3, (v) => update({ surfDays: Number(v) })),
+        select('alerts-surf-min', 'Rated at least', SURF_RATINGS.map((n) => [n, `${n} of 5`]), settings.surfMinRating ?? 4, (v) => update({ surfMinRating: Number(v) })),
         select('alerts-surf-scope', 'For', scopes('beaches'), scopeValue(settings.surfScope), (v) => update({ surfScope: v }))),
       nearNote('surf', settings.surfScope),
       settings.surfScope === 'chosen' ? chooser('surf') : null,
