@@ -86,25 +86,6 @@ export function dataTable(caption, headers, rows) {
       h('tbody', {}, rows.map((r) => h('tr', {}, r.map((c) => h('td', {}, c)))))));
 }
 
-// The day's best place, as one compact card: tap it for the full details.
-export function bestBetCard(section, kind, onDetails) {
-  const b = section.bestBet;
-  const title = `Best bet for ${kind}`;
-  if (!b) return h('section', { class: 'best-bet' }, h('p', { class: 'kicker' }, title), h('p', { class: 'fine' }, 'Not enough data today.'));
-  const item = section.items.find((x) => x.id === b.id);
-  const score = item?.rating.score ?? b.score;
-  const reason = item?.rating.reason ?? '';
-  const card = h('button', { type: 'button', class: 'best-bet', 'aria-label': `${title}: ${b.name}, ${score} of 5. ${reason}. Open details.` },
-    h('span', { class: 'kicker' }, title),
-    h('span', { class: 'best-bet-name' }, b.name),
-    h('span', { class: 'tile-rating' }, ratingBar(score), scoreLabel(item ?? null, score)),
-    h('span', { class: 'best-bet-reason' }, reason),
-    section.verdict?.text ? h('span', { class: 'verdict' }, section.verdict.text) : null,
-    h('span', { class: 'tile-more', 'aria-hidden': 'true' }, 'Details →'));
-  card.addEventListener('click', () => onDetails?.(b.id));
-  return card;
-}
-
 // ---------- Charts that redraw at their real width ----------
 
 const chartDrawers = []; // { el, draw } for each chart
