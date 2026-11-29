@@ -6,8 +6,7 @@
 //
 // Saved in this browser, and to your account when you're signed in (alerts.js
 // handles the account part, the same way as your alert settings).
-import { ratingBar } from './charts.js';
-import { h, scoreLabel, state, bestBetCard as globalBestBetCard } from './ui.js';
+import { h, state } from './ui.js';
 import { CITIES } from './cities.js';
 import {
   distanceMi, EMPTY_RIDER, hasSkiRider, normalizeRider, recommend, RIDE_TYPES, SKI_LEVELS, SKI_WANTS, skiFit, skiText, surfFit,
@@ -138,79 +137,6 @@ export function riderLine(kind) {
     ? skiText(rider)
     : [hasProfile() ? profileText() : '', rider.surf.minWaterF ? `water ${rider.surf.minWaterF}°F+` : ''].filter(Boolean).join(' · ');
   return [who, homeText(rider, kind)].filter(Boolean).join(' · ') || 'Not set up yet: tell us how you ride';
-}
-
-export function inRangeBestBetCard(kind, onDetails) {
-  const slot = h('div', { class: 'best-bet-slot' });
-  const draw = () => {
-    const rider = loadRider();
-    const section = state.report.sections[kind];
-    if (travelLimit(rider, kind) == null) {
-      slot.replaceChildren(globalBestBetCard(section, kind, onDetails));
-      return;
-    }
-
-    const { picks } = recommend(kind, state.report, rider, loadProfile(), 1);
-    const pick = picks[0];
-    if (!pick) {
-      const many = kind === 'snow' ? 'mountains' : 'beaches';
-      const inRange = section.items.some((item) => withinTravelRange(item, rider, kind));
-      const message = inRange
-        ? `No ${many} within your ${travelText(rider, kind)} range fit your profile today.`
-        : `No ${many} are within your ${travelText(rider, kind)} range today.`;
-      slot.replaceChildren(h('section', { class: 'best-bet' },
-        h('span', { class: 'kicker' }, `Best bet for ${kind}`),
-        h('p', { class: 'fine' }, message)));
-      return;
-    }
-    const { item } = pick;
-    const score = item.rating.score;
-    const note = score != null && score < 3 ? `Best within your ${travelText(rider, kind)} range` : `Best bet for ${kind}`;
-    const card = h('button', { type: 'button', class: 'best-bet', 'aria-label': `${note}: ${item.name}, ${score ?? 'not rated'} of 5. ${item.rating.reason}. Open details.` },
-      h('span', { class: 'kicker' }, note),
-      h('span', { class: 'best-bet-name' }, item.name),
-      h('span', { class: 'tile-rating' }, ratingBar(score), scoreLabel(item)),
-      h('span', { class: 'best-bet-reason' }, `${place(item)} · ${item.rating.reason}`),
-      h('span', { class: 'tile-more', 'aria-hidden': 'true' }, 'Details →'));
-    card.addEventListener('click', () => onDetails?.(item.id));
-    slot.replaceChildren(card);
-  };
-  draw();
-  onRiderChange(draw);
-  if (kind === 'surf') onProfileChange(draw);
-  return slot;
-}
-
-// What's inside the "Recommended … For You" pill once it's open
-function recsBody(kind, openDetail) {
-  const rider = loadRider();
-  const setUp = kind === 'snow' ? hasSkiRider(rider) || Boolean(rider.home) : surfSetUp(rider);
-  const edit = h('button', { type: 'button', class: 'text-button' }, setUp ? 'Edit my Rider Profile' : 'Set up my profile →');
-  edit.addEventListener('click', openProfile);
-  if (!setUp) {
-    return [h('p', { class: 'recs-setup' }, kind === 'snow' ? 'Mountain picks made for how you ride.' : 'Beach picks made for how you surf.'), edit];
-  }
-  const who = kind === 'snow'
-    ? skiText(rider)
-    : [hasProfile() ? profileText() : '', rider.surf.minWaterF ? `water ${rider.surf.minWaterF}°F+` : ''].filter(Boolean).join(' · ');
-  return [h('p', { class: 'fine' }, [who, homeText(rider, kind)].filter(Boolean).join(' · ')), picksList(kind, openDetail), h('div', { class: 'recs-actions' }, edit)];
-}
-
-// "Recommended Mountains For You ⌄": a pill like Top 6 that opens to your picks.
-// It keeps itself up to date when your profile changes (and stays open or closed).
-export function recommendPill(kind, openDetail) {
-  const body = h('div', { class: 'recs-body' });
-  const pill = h('details', { class: 'pill-details recs-pill', 'aria-labelledby': `${kind}-h-recs` },
-    h('summary', { class: 'pill-summary' },
-      h('span', { id: `${kind}-h-recs`, class: 'pill-title', role: 'heading', 'aria-level': '2' },
-        `Recommended ${kind === 'snow' ? 'Mountains' : 'Beaches'} For You`),
-      h('span', { class: 'chevron', 'aria-hidden': 'true' })),
-    body);
-  const draw = () => body.replaceChildren(...recsBody(kind, openDetail));
-  draw();
-  onRiderChange(draw);
-  if (kind === 'surf') onProfileChange(draw);
-  return pill;
 }
 
 // ---------- The Profile page ----------

@@ -216,7 +216,7 @@ main { padding-top: 20px; padding-bottom: 48px; }
 
 /* ---------- Cards ---------- */
 
-.card, .best-bet {
+.card {
   background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: var(--radius);
@@ -226,8 +226,6 @@ main { padding-top: 20px; padding-bottom: 48px; }
 }
 
 /* Best bet: the headline card at the top of each tab */
-.best-bet { position: relative; overflow: hidden; }
-.best-bet::before { content: ''; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, var(--r3), var(--r5)); }
 
 /* Best bet + Recommended for you: two compact cards side by side (phones too).
    "See all picks" widens Recommended to the full row. */
@@ -683,7 +681,7 @@ html, body { overflow-x: clip; }
   .section-head h2 { font-size: 24px; }
 
   /* Cards: a touch less padding; stat tiles more compact */
-  .card, .best-bet { padding: 16px; }
+  .card { padding: 16px; }
   .stats { gap: 6px; }
   .stat { padding: 8px; }
   .stat-value { font-size: 18px; }
@@ -1447,30 +1445,10 @@ dialog.detail.confirm-delete { width: min(520px, calc(100% - 32px)); max-width: 
    open when tapped. Full details always live in the detail view.
    ========================================================================== */
 
-/* Best bet and the "Recommended for you" top pick: whole card is tappable */
-button.best-bet, .recs-top {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  width: 100%;
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-button.best-bet { padding-top: 20px; }
-button.best-bet:hover, .tile:hover { border-color: var(--axis); }
-.recs-top { padding: 0; background: none; border: 0; }
-.best-bet-name { font: 600 22px/1.15 var(--serif); }
-.recs-top:hover .best-bet-name { text-decoration: underline; text-underline-offset: 3px; }
-.best-bet-reason, .recs-top-why { font-size: 13px; color: var(--ink-2); }
-.recs-setup { margin: 4px 0 2px; font-size: 15px; }
-.recs-toggle, .recs .text-button { padding-bottom: 0; min-height: 36px; }
-.recs-actions { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.tile:hover { border-color: var(--axis); }
 
 /* Text that may run long is cut to a set number of lines, with "…" */
-.best-bet-name, .best-bet-reason, .recs-top-why, .tile-name, .tile-insight {
+.tile-name, .tile-insight {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -1644,12 +1622,9 @@ button.best-bet:hover, .tile:hover { border-color: var(--axis); }
 /* ---------- Phones: smaller tiles and top cards ---------- */
 @media (max-width: 600px) {
   .top-grid, .tiles { gap: 8px; }
-  button.best-bet, .recs, .tile { padding: 12px; }
-  button.best-bet { padding-top: 14px; }
-  .best-bet-name, .tile-name { font-size: 16px; }
-  .best-bet-reason, .recs-top-why { font-size: 12px; }
+  .tile { padding: 12px; }
+  .tile-name { font-size: 16px; }
   .top-grid .kicker { font-size: 10px; letter-spacing: 0.06em; }
-  .recs-setup { font-size: 13px; }
   .tile-where, .tile-insight, .tile-more { display: none; } /* name, rating and two numbers only */
   .tile-rating .rating-bar { width: 56px; height: 7px; }
   .tile-rating { gap: 4px 6px; }
@@ -1843,8 +1818,7 @@ h4 { font-size: 14px; font-weight: 650; }
 .stale { padding: 0; background: none; border: 0; }
 
 /* Sections sit on the page: no outline or drop shadow, just their own surface */
-.card, .best-bet { border: 0; box-shadow: none; }
-.best-bet::before { content: none; }
+.card { border: 0; box-shadow: none; }
 .pill { border: 0; padding: 0; }
 /* Reasons as a sentence, not a row of pills */
 .rec-reason { padding: 0; background: none; border: 0; border-radius: 0; }
@@ -1871,8 +1845,6 @@ h4 { font-size: 14px; font-weight: 650; }
 .pill-details[open] > .pill-summary { color: #fff; background: var(--accent); border-color: var(--accent-ink); }
 .pill-details[open] > .pill-summary .chevron { border-color: #fff; }
 .pill-title { font: 600 16px/1.2 var(--sans); }
-.recs-body { padding: 12px 2px 0; }
-.recs-body > .fine:first-child { margin-top: 0; }
 .top-six-row {
   display: grid; grid-auto-flow: column; grid-auto-columns: 68%; gap: 12px;
   min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory;
@@ -1915,11 +1887,6 @@ h4 { font-size: 14px; font-weight: 650; }
 /* Primary buttons in brand orange (dark ink on top), like offthewall.dev */
 .action-button, .header-sign-in { color: var(--primary-ink); background: var(--brand); font-weight: 700; }
 .action-button:hover, .header-sign-in:hover { background: var(--brick-2); }
-
-/* The best bet: the hero card at the top of each tab */
-.best-bet { border-radius: var(--radius); }
-.best-bet::before { height: 3px; background: var(--accent); }
-.best-bet-name { font: 780 26px/1.1 var(--display); letter-spacing: -0.02em; }
 
 /* List and map side by side (map on the left at 960px+) */
 .split { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); margin-top: 28px; }
