@@ -195,6 +195,15 @@ async function main() {
       async (st) => [st.id, await wrap('noaa-coops', { name: st.name, shortName: st.shortName ?? null, timezone: st.timezone }, () => tides(st))],
     ),
   ]);
+  // A short outage at the start of a run (Nov 29: 12 beaches in a row lost waves to
+  // "fetch failed") outlasts the per-request retries. Rebuild those beaches once more
+  // now, ~a minute later. A beach that fails again stays unavailable.
+  const retry = spots.map((s, i) => [s, i]).filter(([s]) => s.waves?.status !== 'ok' && /fetch failed|Timed out/.test(s.waves?.reason ?? ''));
+  if (retry.length) {
+    console.log(`Retrying ${retry.length} beach(es) whose waves failed to fetch`);
+    const again = await mapLimit(retry, 4, ([, i]) => buildSpot(locations.surf.spots[i], ratings.surf));
+    retry.forEach(([, i], k) => { if (again[k].waves?.status === 'ok') spots[i] = again[k]; });
+  }
 
   const report = {
     schemaVersion: 1,
