@@ -1,24 +1,19 @@
-// The parts the Snow and Surf tabs share: pin your top 4, a searchable and
-// filterable list of every place, a detail view, and a map.
+// The parts the Snow and Surf tabs share, in the redesign's layout (approved
+// prototype, design/redesign/.../site-prototype.html):
+//   page head · "Your profile" strip · hero "Picked for you" card · your pinned spots
+//   as chips · filter chips + search + region · map beside a list grouped Go /
+//   Worth a look (Skip folded away) · the Alerts card.
+// The detail view (#snow/<id>, #surf/<id>) opens as a sheet: score ring, tiles,
+// the week, why it's rated that way, then the tab's full detail content.
 //
-// Each tab calls createPlacesTab() with a description of what's different
-// (its cards, filters, sorts, detail content and map icon). Everything else —
-// saving pins, the "replace which pin?" prompt, the list, the dialog and its
-// #snow/<id> or #surf/<id> address — lives here once.
-//
-// Pins and dropdown choices are saved in this browser (localStorage).
-import { ratingBar } from './charts.js';
+// Each tab calls createPlacesTab() with what's different (its tiles, row numbers,
+// week, filters, detail content). Pins and list choices are saved in this browser.
 import { createMap, legendIcon } from './map.js';
-import { drawCharts, h, rating, scoreLabel, state } from './ui.js';
+import { drawCharts, h, state } from './ui.js';
 import { verdictFor } from './verdict.js';
-
-// List rows read "5/5 · GO" (rating, then label) to the left of the bar.
-// Not open yet / not rated: just the label.
-function rowVerdict(item) {
-  const v = verdictFor(item);
-  const s = item.rating.score;
-  return h('span', { class: `rating-score verdict-${v.key}` }, v.key === 'closed' || s == null ? v.label : `${s}/5 · ${v.label}`);
-}
+import { arrow, ico } from './icons.js';
+import { fitFor, inRange, onRiderChange, openProfile, pickFor, profileSet, riderLine } from './rider.js';
+import { onProfileChange } from './skill.js';
 
 const MAX_PINS = 4;
 const instances = [];
@@ -37,18 +32,6 @@ function load(key, fallback) {
 }
 function save(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ }
-}
-
-// Tags after a place's name (passes, "Fits you"), each with a real separator in
-// the text, so screen readers and copied text read "Rockies · Ikon, Epic", not "RockiesIkonEpic".
-// visible: the first " · " shows on screen too (the detail view's header line)
-function extrasWithSeparators(nodes, { visible = false } = {}) {
-  const list = [nodes].flat(Infinity).filter(Boolean);
-  if (!list.length) return null;
-  return list.flatMap((n, i) => [
-    i === 0 && visible ? ' · ' : h('span', { class: 'visually-hidden' }, i === 0 ? ' · ' : ', '),
-    n,
-  ]);
 }
 
 // "Mammoth Lakes, CA"
@@ -72,6 +55,63 @@ export function stateFilter(items) {
 }
 export const stateName = (code) => STATE_NAMES[code] ?? code;
 
+// ---------- Small pieces from the design ----------
+
+// Verdict -> the design's three colors: go, look (worth a look), skip (also not open / not rated)
+export const vkey = (item) => ({ go: 'go', maybe: 'look' })[verdictFor(item).key] ?? 'skip';
+const vpill = (item) => h('span', { class: `pill ${vkey(item)}` }, verdictFor(item).label);
+const svgEl = (markup) => { const t = document.createElement('template'); t.innerHTML = markup; return t.content.firstElementChild; };
+
+// The score ring: five segments around the number
+export function ring(item, size = 60) {
+  const sc = item.rating.score;
+  const w = size >= 56 ? 5 : 4;
+  const r = (size - w) / 2 - 1;
+  let segs = '';
+  for (let i = 0; i < 5; i++) {
+    segs += `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" pathLength="100" fill="none" stroke-width="${w}" stroke-linecap="round" stroke="${sc != null && i < sc ? 'var(--c)' : 'var(--surface-2)'}" stroke-dasharray="14 86" stroke-dashoffset="${-(i * 20 + 3)}"/>`;
+  }
+  const el = h('span', { class: `ring v-${vkey(item)}`, style: `width:${size}px;height:${size}px;--rs:${Math.round(size * 0.36)}px`, role: 'img', 'aria-label': sc == null ? 'Not rated' : `Rated ${sc} of 5` },
+    h('b', {}, sc ?? '–'), size >= 56 ? h('small', {}, 'OF 5') : null);
+  el.prepend(svgEl(`<svg viewBox="0 0 ${size} ${size}" aria-hidden="true">${segs}</svg>`));
+  return el;
+}
+
+// Seven little bars for the row (no labels)
+function spark({ vals, color, hot }) {
+  const w = 64; const ht = 22; const max = Math.max(1, ...vals.map((v) => v ?? 0)); const bw = w / Math.max(1, vals.length);
+  return svgEl(`<svg class="spark" width="${w}" height="${ht}" viewBox="0 0 ${w} ${ht}" aria-hidden="true">${vals.map((v, i) => {
+    const bh = Math.max(2, ((v ?? 0) / max) * (ht - 2));
+    return `<rect x="${i * bw + 1}" y="${ht - bh}" width="${bw - 2.5}" height="${bh}" rx="1.5" fill="${color}" opacity="${hot(v, i) ? 1 : 0.35}"/>`;
+  }).join('')}</svg>`);
+}
+
+// The week: a labelled bar per day
+const DOW = (date) => new Date(`${date}T12:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
+export function weekStrip({ vals, dates, color, hot, fmt, label }) {
+  const max = Math.max(1, ...vals.map((v) => v ?? 0));
+  return h('div', { class: 'week', style: `--bc:${color}`, role: 'img', 'aria-label': `${label}: ${vals.map((v, i) => `${i ? DOW(dates[i]) : 'today'} ${fmt(v)}`).join(', ')}` },
+    vals.map((v, i) => h('div', { class: `d${hot(v, i) ? ' hot' : ''}${i === 0 ? ' today' : ''}` },
+      h('span', { class: 'v' }, fmt(v)),
+      h('span', { class: 'bar', style: `height:${Math.round(6 + ((v ?? 0) / max) * 46)}px` }),
+      h('span', {}, i === 0 ? 'Today' : DOW(dates[i])))));
+}
+
+// Condition tiles: [{ k, icon (node), c (color), v, s, tone: 'good' | 'warn' }]
+export function tilesEl(list) {
+  return h('div', { class: 'ctiles' }, list.filter(Boolean).map((t) => h('div', { class: `ctile ${t.tone ?? ''}`, title: t.title ?? '' },
+    h('span', { class: 'tk' }, t.k),
+    h('span', { class: 'ti', style: `--tc:${t.c ?? 'var(--ink-2)'}` }, t.icon),
+    h('span', { class: 'tv' }, t.v),
+    h('span', { class: 'ts' }, t.s || ' '))));
+}
+
+const secTitle = (icon, text, extra) => h('div', { class: 'sec-title' }, ico(icon), text, extra ?? null);
+// "+1 long period (13 s)" -> a green chip "long period (13 s)"; "-1 …" -> amber
+const whyChips = (factors = []) => h('div', { class: 'why' }, factors.length
+  ? factors.map((f) => h('span', { class: f.startsWith('+') ? 'up' : f.startsWith('-') ? 'down' : '' }, f.replace(/^[+-]\d\s*/, '')))
+  : h('span', {}, 'Starts at 2; nothing today moved it up or down'));
+
 /**
  * opts = {
  *   key:        'snow' | 'surf' (address prefix, element ids)
@@ -80,28 +120,24 @@ export const stateName = (code) => STATE_NAMES[code] ?? code;
  *   words:      { one: 'mountain', many: 'mountains', mine: 'My mountains', all: 'All mountains', allNote }
  *   pinKey, listKey:  localStorage keys
  *   filters:    [{ id, label, allLabel, options, test(item, value), initial?(), onChange?(value) }]
- *               options: ['West', ...] or [['beginner', 'Beginner'], ...] (value, label)
- *               initial/onChange: let a filter mirror a setting saved elsewhere
- *               The same dropdowns sit above the map too; changing one zooms the
- *               map to fit what's left.
- *   lookAhead:  true adds a "Look ahead" choice (next 3, 5 or 7 days) to the list;
- *               the tab reads it with tab.days()
+ *               The first one (Area) sits in the toolbar; the rest are under "More filters".
+ *   lookAhead:  true adds a "Look ahead" choice (next 3, 5 or 7 days); the tab reads it with tab.days()
  *   sorts:      [{ value, label, compare(a, b) }]   (first one is the default)
  *   searchPlaceholder, matches(item, query)
- *   rowExtras(item)   -> nodes after the place name (e.g. pass tags)
- *   extraControls()   -> extra filter controls shown under the dropdowns (e.g. skill chips)
+ *   rowExtras(item)   -> tags after the name (e.g. pass tags)
+ *   extraControls()   -> more controls under "More filters"
  *   extraFilter(item) -> false hides an item from the list and fades it on the map
- *   rowStats(item)    -> one line of numbers under the name
- *   tile(item)        -> what a pinned place's small tile shows: { stats: ['2.3 ft @ 6 s', ...], insight }
- *                        (tapping the tile opens the full detail view)
- *   detailPill(item)  -> a pill shown next to the Pin button in the detail view
- *   detailBody(item)  -> nodes for the detail view, after the rating
+ *   rowMeta(item)     -> [[icon node, text], ...] the small line under a row's name
+ *   rowValue(item)    -> [big, small] on the right of a row (e.g. ['4.3 ft', '@ 13 s'])
+ *   week(item)        -> { label, vals, dates, color, hot(v, i), fmt(v) } for the 7-day strip and row spark
+ *   tiles(item)       -> condition tiles for the hero and the detail view
+ *   summary(item)     -> one sentence under the verdict in the detail view
+ *   heroExtra(item)   -> nodes in the hero after the tiles (e.g. the tide)
+ *   detailPill(item)  -> a pill shown next to the buttons in the detail view
+ *   detailBody(item)  -> nodes for the detail view, after the design's summary
  *   detailButtons(item) -> extra buttons beside Pin in the detail view (e.g. Notify me)
- *   top()             -> nodes shown above "My …" (e.g. the best-bet card)
- *   afterMine(pinnedIds) -> nodes shown after the pinned tiles (e.g. the tide card)
- *   itemClass(item)   -> extra CSS classes for the list row and map icon (e.g. 'pass-ikon')
- *   legend:     [[classes, label], ...] for the map legend (default: place / pinned / open)
- *   mapIcon:    'peak' | 'wave'
+ *   afterMine(pinnedIds) -> nodes after the pinned chips (e.g. the tide card)
+ *   itemClass(item)   -> extra CSS classes for the list row and map pin (e.g. 'pass-ikon')
  *   mapLabel:   'Ikon and Epic mountains'
  *   after()           -> nodes at the very end (e.g. the "Alerts" card)
  *   onPinsChange(pinnedIds)
@@ -111,114 +147,71 @@ export function createPlacesTab(opts) {
   const { key, section, words } = opts;
   const byId = (id) => section.items.find((x) => x.id === id);
   const known = new Set(section.items.map((x) => x.id));
+  const isSurf = key === 'surf';
 
-  // Nothing is pinned until you pin it (first-time visitors get a "Pin favorite …" button)
   let pinned = load(opts.pinKey, []).filter((id) => known.has(id)).slice(0, MAX_PINS);
   const defaults = Object.fromEntries(opts.filters.map((f) => [f.id, 'all']));
   let list = { ...defaults, sort: opts.sorts[0].value, days: 3, ...load(opts.listKey, {}), query: '' };
+  // Filter chips: fit (fits me), near (in range), pins (my spots), all
+  if (!['fit', 'near', 'pins', 'all'].includes(list.chip)) list.chip = profileSet(key) ? 'fit' : 'all';
   let pendingPin = null; // a place waiting to replace a pin (when all 4 are taken)
   let selectedId = null; // the place open in the detail view
   let openedByUs = false; // did this page add the #key/<id> history entry?
   let visibleIds = new Set();
-  const filterSelects = {}; // filter id -> its <select>s (list and map), kept in step
+  const filterSelects = {}; // filter id -> its <select>
   let mapView = null; // built the first time the map scrolls near the screen
   let mapWanted = false;
   const isPinned = (id) => pinned.includes(id);
 
   const els = {
-    pinned: h('div', { class: 'tiles' }),
+    profile: h('a', { class: 'foryou', href: '#profile' }),
+    hero: h('div'),
+    spots: h('div', { class: 'myspots-wrap' }),
     pinMsg: h('p', { class: 'pin-msg', role: 'status' }),
-    pinHeadButton: h('button', { type: 'button', class: 'text-button pin-favorites-link' }),
-    pinHint: h('p', { class: 'pin-hint' }),
-    count: h('p', { class: 'fine list-count', 'aria-live': 'polite' }),
-    list: h('ul', { class: 'resort-list' }),
+    chips: h('div', { class: 'fchips', role: 'group', 'aria-label': 'Show' }),
+    count: h('span', { class: 'muted list-count', 'aria-live': 'polite' }),
+    listTitle: h('h2', { id: `${key}-h-all` }),
+    list: h('div', { class: 'plist' }),
     map: h('div', { class: 'map-wrap' }),
     mapNote: h('p', { class: 'fine map-note', 'aria-live': 'polite' }),
     afterMine: h('div'),
   };
-
-  // Every place: search, filters and the list (grouped Go / Worth a look, the rest
-  // folded away), side by side with the map on wide screens.
-  const allBody = h('div', { id: `${key}-all-body`, class: 'all-body' }, els.pinHint, listControls(), els.count, els.list);
-  function setListOpen() { /* (always open now; kept for the "Pin favorite …" button) */ }
-
-  // "Pin favorite mountains": open the full list (search, filters, ☆ buttons),
-  // bring it into view and put the cursor in the search box.
-  function startPinning() {
-    setListOpen(true);
-    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    allSection.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
-    document.getElementById(`${key}-search`)?.focus({ preventScroll: true });
-  }
-  els.pinHeadButton.addEventListener('click', startPinning);
-
-  const allSection = h('section', { class: 'all-mountains card split-list', id: `${key}-all`, 'aria-labelledby': `${key}-h-all` },
-    h('div', { class: 'section-head' },
-      h('h2', { id: `${key}-h-all` }, words.all),
-      h('p', { class: 'fine' }, `${words.allNote} · search, filter and pin`)),
-    allBody);
+  els.profile.addEventListener('click', (e) => { e.preventDefault(); openProfile(); });
 
   const dialog = h('dialog', { id: `${key}-detail`, class: 'detail', 'aria-labelledby': `${key}-detail-title` });
   document.body.append(dialog);
 
-  // Top 6 today: best-rated places stay behind a collapsed heading until requested.
-  // Places you can't ride yet (a closed mountain) never make the six.
-  function topSix() {
-    const six = [...section.items]
-      .filter((x) => x.rating.score != null && verdictFor(x).key !== 'closed')
-      // Ties: the day's best bet first (it already broke the tie), then A–Z
-      .sort((a, b) => b.rating.score - a.rating.score || (b.id === section.bestBet?.id) - (a.id === section.bestBet?.id) || a.name.localeCompare(b.name))
-      .slice(0, 6);
-    if (!six.length) return null;
-    return h('details', { class: 'pill-details top-six', 'aria-labelledby': `${key}-h-top` },
-      // A pill you tap to open: "Top 6 Mountains Today ⌄"
-      h('summary', { class: 'pill-summary' },
-        h('span', { id: `${key}-h-top`, class: 'pill-title', role: 'heading', 'aria-level': '2' },
-          `Top ${six.length} ${key === 'snow' ? 'Mountains' : 'Beaches'} Today`),
-        h('span', { class: 'chevron', 'aria-hidden': 'true' })),
-      h('div', { class: 'top-six-row' }, six.map((item) => {
-        const b = h('button', { type: 'button', class: 'top-six-card', 'aria-label': `${item.name}, ${place(item)}. ${verdictFor(item).label}, ${item.rating.score} of 5. ${item.rating.reason}. Open details.` },
-          h('span', { class: 'top-six-name', title: item.name }, item.name),
-          h('span', { class: 'top-six-where' }, place(item)),
-          h('span', { class: 'tile-rating' }, ratingBar(item.rating.score), scoreLabel(item)),
-          h('span', { class: 'top-six-why' }, item.rating.reason));
-        b.addEventListener('click', () => openDetail(item.id));
-        return b;
-      })));
-  }
-
   const updatedOn = state.report?.generatedAt
-    ? new Date(state.report.generatedAt).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })
+    ? new Date(state.report.generatedAt).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
     : '';
+  const [search, region, more] = toolbarControls();
+  const allSection = h('section', { class: 'card split-list', id: `${key}-all`, 'aria-labelledby': `${key}-h-all` },
+    h('div', { class: 'list-head' }, els.listTitle, els.count),
+    els.list);
+  const legend = [['v-go', 'Go'], ['v-look', 'Worth a look'], ['v-skip', 'Skip']];
+
   document.getElementById(opts.panelId).replaceChildren(
     h('div', { class: 'page-head' },
       h('p', { class: 'eyebrow' }, updatedOn),
-      h('h1', {}, key === 'snow' ? 'Snow' : 'Surf')),
-    h('div', { class: 'top-grid' }, opts.top?.() ?? []),
-    // Two pills, closed until tapped: Recommended For You, then Top 6 Today
-    opts.recs?.() ?? '',
-    topSix() ?? '',
-    h('section', { 'aria-labelledby': `${key}-h-mine` },
-      h('div', { class: 'section-head' },
-        h('h2', { id: `${key}-h-mine` }, words.mine),
-        els.pinHeadButton),
+      h('h1', {}, isSurf ? 'Surf' : 'Snow')),
+    h('div', { class: 'stack' },
+      els.profile,
+      els.hero,
+      els.spots,
       els.pinMsg,
-      els.pinned),
-    els.afterMine,
-    h('div', { class: 'split' },
-    allSection,
-    h('section', { 'aria-labelledby': `${key}-h-map`, class: 'map-section card split-map' },
-      h('div', { class: 'section-head' },
-        h('h2', { id: `${key}-h-map`, class: 'visually-hidden' }, 'Map'),
-        h('p', { class: 'fine map-legend' },
-          (opts.legend ?? [
-            ['', `${words.one[0].toUpperCase()}${words.one.slice(1)}`],
-            ['is-pinned', 'Pinned'],
-          ]).map(([cls, text]) => h('span', { class: 'legend-item' }, legendIcon(opts.mapIcon, cls), ` ${text}`))),
-        h('p', { class: 'fine map-hint' }, 'Tap one for details. Pinch or + to zoom; zoomed in, places close together spread apart.')),
-      els.mapNote,
-      els.map)),
-    opts.after?.() ?? '',
+      els.afterMine,
+      h('div', { class: 'toolbar' }, els.chips, search, region),
+      more,
+      h('div', { class: 'split' },
+        h('section', { 'aria-labelledby': `${key}-h-map`, class: 'card split-map' },
+          h('h2', { id: `${key}-h-map`, class: 'visually-hidden' }, 'Map'),
+          els.mapNote,
+          els.map,
+          h('div', { class: 'map-legend' },
+            legend.map(([cls, text]) => h('span', {}, legendIcon('dot', cls), text)),
+            h('span', { class: 'hint' }, 'Tap a pin for details. Pinch or + to zoom.'))),
+        allSection),
+      opts.after?.() ?? ''),
   );
 
   // The map is far down the page, so don't draw it until it's about to scroll
@@ -237,111 +230,108 @@ export function createPlacesTab(opts) {
   }
 
   // ---------- Re-draw ----------
-  // Two parts, so typing in the search box doesn't rebuild the pinned cards
-  // (and their charts) on every keystroke.
 
   function update() {
-    updatePins();
+    updateTop();
     updateList();
     drawCharts();
   }
 
-  function updatePins() {
-    // Next to the heading: "Pin favorites" (or "Change pins" once all 4 are set)
-    els.pinHeadButton.hidden = pinned.length === 0; // (the big button below does it then)
-    els.pinHeadButton.textContent = pinned.length < MAX_PINS ? '☆ Pin favorites' : 'Change pins';
-    // In the list: how pinning works, and how many are left
-    els.pinHint.textContent = `Tap ☆ next to a ${words.one} to pin it, ★ to unpin. ${pinned.length} of ${MAX_PINS} pinned.`;
-
-    if (!pinned.length) {
-      // Nothing pinned yet: one clear button instead of four empty tiles
-      const go = h('button', { type: 'button', class: 'action-button pin-start', id: `${key}-pin-start` }, `☆ Pin favorite ${words.many}`);
-      go.addEventListener('click', startPinning);
-      els.pinned.replaceChildren(h('div', { class: 'card pin-empty' },
-        h('p', { class: 'pin-empty-title' }, `Pick up to ${MAX_PINS} favorite ${words.many}`),
-        h('p', { class: 'fine' }, `They’ll show here with today’s conditions at a glance, and your alerts watch them.`),
-        go));
-      els.afterMine.replaceChildren(...(opts.afterMine?.(pinned) ?? []));
-      return;
-    }
-    const empty = Array.from({ length: MAX_PINS - pinned.length }, () => {
-      const b = h('button', { type: 'button', class: 'tile tile-empty' },
-        h('span', { class: 'tile-plus', 'aria-hidden': 'true' }, '+'),
-        h('span', {}, `Pin a ${words.one}`));
-      b.addEventListener('click', startPinning); // the full list, search box ready
-      return b;
-    });
-    els.pinned.replaceChildren(...pinned.map((id) => tile(byId(id))), ...empty);
+  // The profile strip, the hero card, and your spots
+  function updateTop() {
+    els.profile.replaceChildren(ico('user'),
+      h('span', { class: 'fy-t' }, h('b', {}, `Your ${key} profile`), h('span', {}, riderLine(key))),
+      h('span', { class: 'linkish' }, profileSet(key) ? 'Edit' : 'Set up'));
+    els.hero.replaceChildren(heroCard() ?? '');
+    els.spots.replaceChildren(spotChips());
     els.afterMine.replaceChildren(...(opts.afterMine?.(pinned) ?? []));
   }
 
-  // A pinned place's tile: name, rating and a couple of numbers; on wider screens
-  // also the town, a one-line insight and "Details". Tap it for everything else.
-  function tile(item) {
-    const { stats = [], insight = '' } = opts.tile(item);
-    const score = item.rating.score;
-    const b = h('button', {
-      type: 'button',
-      class: `tile ${opts.itemClass?.(item) ?? ''}`,
-      'aria-label': `${item.name}, ${place(item)}. ${score ?? 'Not rated'} of 5. ${stats.join(', ')}. ${insight} Open details.`,
-    },
-      h('span', { class: 'tile-name', title: item.name }, item.name),
-      h('span', { class: 'tile-where' }, place(item)),
-      h('span', { class: 'tile-rating' }, ratingBar(score), scoreLabel(item)),
-      h('span', { class: 'tile-stats' }, stats.map((s) => h('span', { class: 'tile-stat' }, s))),
-      insight ? h('span', { class: 'tile-insight' }, insight) : null,
-      h('span', { class: 'tile-more', 'aria-hidden': 'true' }, 'Details →'));
-    b.addEventListener('click', () => openDetail(item.id));
-    return b;
+  function heroCard() {
+    const pick = pickFor(key);
+    if (!pick) return null;
+    const { item } = pick;
+    const more = h('button', { type: 'button', class: 'btn sm ghost hero-more' }, 'Details', ico('right'));
+    more.addEventListener('click', () => openDetail(item.id));
+    const reasons = [...pick.blockers.map((b) => h('span', { class: 'no' }, ico('x'), b)), ...pick.reasons.slice(0, 3).map((r) => h('span', {}, ico('check'), r))];
+    const up = (item.rating.factors ?? []).filter((f) => f.startsWith('+')).map((f) => f.replace(/^\+\d\s*/, '')).slice(0, 2);
+    const wk = opts.week(item);
+    return h('article', { class: 'card pick hero' },
+      h('div', { class: 'pick-top' },
+        h('span', { class: 'kicker' }, ico(isSurf ? 'wave' : 'snow'), pick.mine ? 'Picked for you' : `Best ${key} today`),
+        vpill(item)),
+      h('div', { class: 'pick-main' },
+        ring(item, 62),
+        h('div', { style: 'min-width:0' },
+          h('h2', {}, item.name),
+          h('div', { class: 'loc' }, [place(item), item.area].filter(Boolean).join(' · '))),
+        more),
+      reasons.length ? h('div', { class: 'hero-reasons' }, reasons) : null,
+      tilesEl(opts.tiles(item)),
+      opts.heroExtra?.(item) ?? null,
+      wk ? h('div', { class: 'hero-week' }, secTitle('cal', wk.label), weekStrip(wk)) : null,
+      up.length ? h('p', { class: 'hero-why' }, ico('check'), `Rated ${item.rating.score} for ${up.join(', ')}.`) : null);
+  }
+
+  function spotChips() {
+    const add = h('button', { type: 'button', class: 'spot-chip add' }, ico('plus'), pinned.length ? 'Pin more' : `Pin a ${words.one}`);
+    add.addEventListener('click', () => { setChip('all'); allSection.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+    return h('div', { class: 'myspots', role: 'group', 'aria-label': `Your ${words.many}` },
+      h('span', { class: 'lbl' }, ico('star'), 'Your spots'),
+      pinned.map((id) => {
+        const x = byId(id);
+        const b = h('button', { type: 'button', class: 'spot-chip' }, h('span', { class: `rate sm v-${vkey(x)}` }, x.rating.score ?? '–'), x.name);
+        b.addEventListener('click', () => openDetail(id));
+        return b;
+      }),
+      pinned.length < MAX_PINS ? add : null);
   }
 
   function updateList() {
     const rows = filteredSorted();
-    // Every match is listed; the list is a fixed-height box you scroll inside (CSS)
-    const shown = rows;
-    const good = rows.filter((x) => (x.rating.score ?? 0) >= 3 && verdictFor(x).key !== 'closed');
-    const rest = rows.filter((x) => !good.includes(x));
-    const go = good.filter((x) => x.rating.score >= 4);
-    const look = good.filter((x) => x.rating.score === 3);
-    const head = (text, n, cls) => h('li', { class: `group-head ${cls}` }, h('span', { class: 'group-dot', 'aria-hidden': 'true' }), text, h('span', { class: 'group-n' }, String(n)));
-    const restLabel = `Skip or not open`;
-    let restNodes = [];
-    if (rest.length && good.length && !list.query) {
+    const go = rows.filter((x) => vkey(x) === 'go');
+    const look = rows.filter((x) => vkey(x) === 'look');
+    const rest = rows.filter((x) => vkey(x) === 'skip');
+    const head = (item) => h('div', { class: 'group-head' }, vpill(item));
+    const nodes = [];
+    if (go.length) nodes.push(h('div', { class: 'group-head' }, vpill(go[0]), h('span', { class: 'group-n' }, String(go.length))), ...go.map(listRow));
+    if (look.length) nodes.push(h('div', { class: 'group-head' }, vpill(look[0]), h('span', { class: 'group-n' }, String(look.length))), ...look.map(listRow));
+    if (rest.length && (go.length || look.length) && !list.query) {
       // Folded away, remembering whether you opened it
-      const more = h('details', { class: 'more-list' },
-        h('summary', {}, `Show ${rest.length} more (${restLabel.toLowerCase()})`),
-        h('ul', { class: 'resort-list' }, rest.map(listRow)));
-      more.open = restOpen;
-      more.addEventListener('toggle', () => { restOpen = more.open; });
-      restNodes = [h('li', { class: 'more-li' }, more)];
+      const fold = h('details', { class: 'more-list' },
+        h('summary', {}, ico('down'), `Show ${rest.length} rated Skip or not open`),
+        h('div', { class: 'plist' }, rest.map(listRow)));
+      fold.open = restOpen;
+      fold.addEventListener('toggle', () => { restOpen = fold.open; });
+      nodes.push(fold);
     } else if (rest.length) {
-      restNodes = [head(restLabel, rest.length, 'is-skip'), ...rest.map(listRow)];
+      nodes.push(head(rest[0]), ...rest.map(listRow));
     }
-    els.list.replaceChildren(
-      ...(go.length ? [head('Go', go.length, 'is-go'), ...go.map(listRow)] : []),
-      ...(look.length ? [head('Worth a look', look.length, 'is-look'), ...look.map(listRow)] : []),
-      ...restNodes);
+    if (!rows.length) {
+      const msg = list.query ? `Nothing matches “${list.query}”.` : list.chip === 'fit' ? 'Nothing fits your profile today. ' : list.chip === 'pins' ? `No pinned ${words.many} yet. Open one and tap Pin. ` : `No ${words.many} match these filters. `;
+      const all = h('button', { type: 'button', class: 'linkish' }, 'Show all');
+      all.addEventListener('click', () => setChip('all'));
+      nodes.push(h('p', { class: 'muted empty-list' }, msg, list.chip !== 'all' && !list.query ? all : null));
+    }
+    els.list.replaceChildren(...nodes);
+    els.listTitle.textContent = `${rows.length} ${rows.length === 1 ? words.one : words.many}`;
     const total = section.items.length;
-    // Out of how many? The places your filters leave, before the search box narrows them
-    const filtered = list.query ? filteredSorted({ ignoreQuery: true }).length : rows.length;
-    els.count.textContent = `Showing ${shown.length} of ${filtered}${filtered < total ? ` matches (${total} total)` : ''}`;
-    if (list.query && !rows.length) els.count.textContent += `. No ${words.many} match “${list.query}”.`;
+    els.count.textContent = rows.length < total ? `of ${total}` : '';
 
     visibleIds = new Set(rows.map((x) => x.id));
     redrawMap();
   }
 
   let restOpen = false; // "Show N more" in the list
-  const filtering = () => opts.filters.some((f) => list[f.id] !== 'all');
+  const filtering = () => list.chip !== 'all' || opts.filters.some((f) => list[f.id] !== 'all');
   let fitPending = filtering(); // zoom to the saved filters once the map is drawn
 
   function redrawMap() {
     if (!mapWanted || document.getElementById(opts.panelId).hidden) return; // drawn when shown
     // Build the map the first time, or again only if its width changed
-    // (sizes on the map depend on width); otherwise just update it.
     const width = els.map.clientWidth;
     if (!mapView || Math.abs(mapView.width - width) > 1) {
-      mapView = createMap(els.map, { items: section.items, icon: opts.mapIcon, label: opts.mapLabel, width, onSelect: openDetail, classFor: opts.itemClass });
+      mapView = createMap(els.map, { items: section.items, icon: 'dot', label: opts.mapLabel, width, onSelect: openDetail, classFor: (x) => `${opts.itemClass?.(x) ?? ''} v-${vkey(x)}` });
       fitPending ||= filtering();
     }
     mapView.update({ pinned: new Set(pinned), selected: selectedId, visible: visibleIds });
@@ -350,15 +340,16 @@ export function createPlacesTab(opts) {
       mapView.fit(filtering() ? visibleIds : new Set());
     }
     const n = visibleIds.size;
-    els.mapNote.textContent = filtering()
-      ? (n ? `Showing ${n} ${n === 1 ? words.one : words.many}. The rest are faded.` : `No ${words.many} match these filters.`)
-      : '';
+    els.mapNote.textContent = filtering() && !n ? `No ${words.many} match these filters.` : '';
   }
 
   function refresh() {
     update();
     if (dialog.open && selectedId) renderDetail(selectedId);
   }
+  // The hero and "Fits me" depend on your Rider Profile and surf level/board
+  onRiderChange(refresh);
+  onProfileChange(refresh);
 
   // ---------- Pins ----------
 
@@ -373,7 +364,7 @@ export function createPlacesTab(opts) {
       pendingPin = id;
       els.pinMsg.textContent = `${words.mine} is full. Choose one to replace with ${item.name}.`;
       refresh();
-      document.querySelector(`#${opts.panelId} .pin-replace button, #${key}-detail .pin-replace button`)?.focus();
+      document.querySelector(`#${key}-detail .pin-replace button`)?.focus();
       return;
     } else {
       pinned = [...pinned, id];
@@ -423,14 +414,9 @@ export function createPlacesTab(opts) {
         cancel));
   }
 
-  function pinButton(item, { withText = false } = {}) {
+  function pinButton(item) {
     const on = isPinned(item.id);
-    const b = h('button', {
-      type: 'button',
-      class: withText ? 'pin-button with-text' : 'pin-button',
-      'aria-pressed': String(on),
-      'aria-label': withText ? null : `Pin ${item.name}`,
-    }, h('span', { 'aria-hidden': 'true' }, on ? '★' : '☆'), withText ? (on ? ' Pinned' : ' Pin') : null);
+    const b = h('button', { type: 'button', class: `btn ${on ? 'ghost' : 'primary'}`, 'aria-pressed': String(on) }, ico('star'), on ? 'Pinned' : 'Pin this spot');
     b.addEventListener('click', (e) => {
       e.stopPropagation();
       togglePin(item.id);
@@ -438,22 +424,14 @@ export function createPlacesTab(opts) {
     return b;
   }
 
-  function detailsButton(item) {
-    const b = h('button', { type: 'button', class: 'text-button' }, 'Details');
-    b.addEventListener('click', () => openDetail(item.id));
-    return b;
-  }
-
-  const ui = { pinButton, detailsButton, openDetail };
-
-  // ---------- List ----------
+  // ---------- Toolbar and list ----------
 
   // Change a filter from outside (e.g. the Notifications page changed your level).
   function setFilter(id, value) {
-    const sels = filterSelects[id];
-    if (!sels) return;
-    const v = [...sels[0].options].some((o) => o.value === value) ? value : 'all';
-    for (const sel of sels) sel.value = v;
+    const sel = filterSelects[id];
+    if (!sel) return;
+    const v = [...sel.options].some((o) => o.value === value) ? value : 'all';
+    sel.value = v;
     list[id] = v;
     fitPending = true;
     updateList();
@@ -464,38 +442,51 @@ export function createPlacesTab(opts) {
     save(opts.listKey, choices);
   };
 
-  // One filter dropdown. Each filter appears twice (in the list and above the
-  // map); both copies always show the same choice.
-  function filterControl(f, where) {
+  function setChip(v) {
+    list.chip = v;
+    remember();
+    drawChips();
+    fitPending = true;
+    updateList();
+  }
+  function drawChips() {
+    const labels = isSurf
+      ? [['fit', 'Fits me'], ['near', 'In range'], ['pins', 'My spots'], ['all', 'All']]
+      : [['fit', 'For me'], ['near', 'In range'], ['pins', 'My mountains'], ['all', 'All']];
+    els.chips.replaceChildren(...labels.map(([v, l]) => {
+      const b = h('button', { type: 'button', class: 'fchip', 'aria-pressed': String(list.chip === v) }, v === 'fit' ? ico('user') : null, l);
+      b.addEventListener('click', () => setChip(v));
+      return b;
+    }));
+  }
+
+  function filterControl(f, { pillSelect = false } = {}) {
     const choices = f.options.map((o) => (Array.isArray(o) ? o : [o, o])); // [value, label]
-    const sel = h('select', { id: where === 'map' ? `${key}-map-${f.id}` : `${key}-${f.id}` },
+    const sel = h('select', { id: `${key}-${f.id}`, class: pillSelect ? 'pselect' : null, 'aria-label': f.label },
       h('option', { value: 'all' }, f.allLabel),
       choices.map(([value, label]) => h('option', { value }, label)));
-    if (!filterSelects[f.id]) {
-      // First copy: decide the starting value
-      const start = f.initial ? f.initial() ?? 'all' : list[f.id];
-      list[f.id] = choices.some(([value]) => value === start) ? start : 'all';
-    }
+    const start = f.initial ? f.initial() ?? 'all' : list[f.id];
+    list[f.id] = choices.some(([value]) => value === start) ? start : 'all';
     sel.value = list[f.id];
     sel.addEventListener('change', () => {
-      for (const other of filterSelects[f.id]) other.value = sel.value;
       list[f.id] = sel.value;
       remember();
       f.onChange?.(sel.value);
       fitPending = true; // zoom the map to what's left
       updateList();
     });
-    (filterSelects[f.id] ??= []).push(sel);
-    return h('label', { class: 'control' }, h('span', {}, f.label), sel);
+    filterSelects[f.id] = sel;
+    return pillSelect ? sel : h('label', { class: 'control' }, h('span', {}, f.label), sel);
   }
 
-  function listControls() {
-    const search = h('input', { type: 'search', id: `${key}-search`, placeholder: opts.searchPlaceholder, autocomplete: 'off' });
-    search.addEventListener('input', () => { list.query = search.value.trim().toLowerCase(); updateList(); });
+  // [search box, region select, "More filters"]
+  function toolbarControls() {
+    drawChips();
+    const input = h('input', { type: 'search', id: `${key}-search`, placeholder: opts.searchPlaceholder, autocomplete: 'off', 'aria-label': opts.searchPlaceholder });
+    input.addEventListener('input', () => { list.query = input.value.trim().toLowerCase(); updateList(); });
+    const searchBox = h('label', { class: 'psearch' }, ico('search'), input);
 
-    const selects = opts.filters.map((f) => filterControl(f, 'list'));
-
-    // How far ahead the list looks (snow coming, waves that fit you)
+    const [first, ...others] = opts.filters;
     let days = null;
     if (opts.lookAhead) {
       const sel = h('select', { id: `${key}-days` }, [3, 5, 7].map((n) => h('option', { value: n }, `Next ${n} days`)));
@@ -504,24 +495,32 @@ export function createPlacesTab(opts) {
       sel.addEventListener('change', () => { list.days = Number(sel.value); remember(); updateList(); });
       days = h('label', { class: 'control' }, h('span', {}, 'Look ahead'), sel);
     }
-
     const sort = h('select', { id: `${key}-sort` }, opts.sorts.map((s) => h('option', { value: s.value }, s.label)));
     sort.value = opts.sorts.some((s) => s.value === list.sort) ? list.sort : opts.sorts[0].value;
     list.sort = sort.value;
     sort.addEventListener('change', () => { list.sort = sort.value; remember(); updateList(); });
 
-    return [
-      h('div', { class: 'list-controls' },
-        h('label', { class: 'control grow' }, h('span', {}, 'Search'), search),
-        selects,
-        days,
-        h('label', { class: 'control' }, h('span', {}, 'Sort'), sort)),
-      opts.extraControls?.(),
-    ];
+    const moreBox = h('details', { class: 'more-filters' },
+      h('summary', {}, ico('filter'), 'More filters', ico('down')),
+      h('div', { class: 'list-controls' }, others.map((f) => filterControl(f)), days, h('label', { class: 'control' }, h('span', {}, 'Sort'), sort)),
+      opts.extraControls?.());
+    return [searchBox, first ? filterControl(first, { pillSelect: true }) : null, moreBox];
+  }
+
+  function chipTest(x) {
+    if (list.chip === 'pins') return isPinned(x.id);
+    if (list.chip === 'near') return inRange(key, x);
+    if (list.chip === 'fit') {
+      if (!profileSet(key)) return true;
+      const f = fitFor(key, x);
+      return f.ok && f.fits !== false;
+    }
+    return true;
   }
 
   function filteredSorted({ ignoreQuery = false } = {}) {
     const rows = section.items.filter((x) =>
+      chipTest(x) &&
       opts.filters.every((f) => list[f.id] === 'all' || f.test(x, list[f.id])) &&
       opts.extraFilter?.(x) !== false &&
       (ignoreQuery || !list.query || opts.matches(x, list.query)));
@@ -532,24 +531,24 @@ export function createPlacesTab(opts) {
 
   function listRow(item) {
     const score = item.rating.score;
-    const main = h('button', {
+    const fit = list.chip !== 'fit' && profileSet(key) ? fitFor(key, item) : null;
+    const [big, small] = opts.rowValue(item);
+    const wk = opts.week(item);
+    const b = h('button', {
       type: 'button',
-      class: 'row-main',
-      'aria-label': `${item.name}, ${place(item)}. ${score ?? 'Not rated'} of 5. ${item.rating.reason}. Open details.`,
+      class: `prow ${opts.itemClass?.(item) ?? ''}${isPinned(item.id) ? ' is-pinned' : ''}`,
+      'aria-label': `${item.name}, ${place(item)}. ${verdictFor(item).label}, ${score ?? 'not rated'} of 5. ${item.rating.reason}. Open details.`,
     },
-      h('span', { class: 'row-title' },
-        h('span', { class: 'row-name' }, item.name),
-        h('span', { class: 'visually-hidden' }, ', '),
-        h('span', { class: 'row-region' }, [place(item), item.area].filter(Boolean).join(' · ')),
-        extrasWithSeparators(opts.rowExtras?.(item))),
-      // "5/5 · GO" first, then the colored bar on the far right
-      h('span', { class: 'row-rating' }, rowVerdict(item), ratingBar(score)),
-      h('span', { class: 'row-stats' }, opts.rowStats(item)));
-    main.prepend(h('span', { class: `rate v-${verdictFor(item).key}`, 'aria-hidden': 'true' }, score ?? '–'));
-    main.addEventListener('click', () => openDetail(item.id));
-    return h('li', { class: `resort-row ${opts.itemClass?.(item) ?? ''}${isPinned(item.id) ? ' is-pinned' : ''}` },
-      h('div', { class: 'row-line' }, pinButton(item), main),
-      pendingPin === item.id ? replacePrompt(item.id) : null);
+      h('span', { class: `rate v-${vkey(item)}` }, score ?? '–'),
+      h('span', { class: 'body' },
+        h('span', { class: 'title' }, h('span', { class: 'nm' }, item.name), isPinned(item.id) ? ico('star') : null,
+          fit?.ok && fit.fits !== false ? h('span', { class: 'fit-tag' }, isSurf ? 'Fits you' : 'For you') : null,
+          opts.rowExtras?.(item) ?? null),
+        h('span', { class: 'meta-icons' }, opts.rowMeta(item).filter(Boolean).map(([icon, text]) => h('span', {}, icon, text)))),
+      wk ? spark(wk) : null,
+      h('span', { class: 'val' }, big, h('small', {}, small)));
+    b.addEventListener('click', () => openDetail(item.id));
+    return b;
   }
 
   // ---------- Detail view ----------
@@ -608,25 +607,26 @@ export function createPlacesTab(opts) {
 
   function renderDetail(id) {
     const item = byId(id);
-    const close = h('button', { type: 'button', class: 'close-button', 'aria-label': 'Close details' }, '×');
+    const close = h('button', { type: 'button', class: 'close-button', 'aria-label': 'Close details' }, ico('x'));
     close.addEventListener('click', closeDetail);
-    const why = item.rating.factors?.length
-      ? h('ul', { class: 'factors' }, item.rating.factors.map((f) => h('li', {}, f)))
-      : h('p', { class: 'fine' }, 'Starts at 2; nothing today moved it up or down.');
-
+    const v = verdictFor(item);
+    const wk = opts.week(item);
     dialog.replaceChildren(
       h('div', { class: 'detail-head' },
-        h('div', {},
-          h('p', { class: 'kicker' }, [place(item), item.area].filter(Boolean).join(' · '), extrasWithSeparators(opts.rowExtras?.(item), { visible: true })),
-          h('h2', { id: `${key}-detail-title` }, item.name)),
+        h('div', { style: 'min-width:0' },
+          h('span', { class: 'kicker' }, ico(isSurf ? 'wave' : 'snow'), item.area ?? stateName(item.region)),
+          h('h2', { id: `${key}-detail-title` }, item.name),
+          h('div', { class: 'loc' }, place(item), opts.rowExtras?.(item) ? [' · ', opts.rowExtras(item)] : null)),
         close),
       h('div', { class: 'detail-body' },
+        h('div', { class: 'verdict-line' }, ring(item, 58),
+          h('div', {}, h('div', { class: 't' }, `${v.label}${item.rating.score >= 4 ? ' today' : ''}`), h('div', { class: 's' }, opts.summary(item)))),
         h('div', { class: 'detail-actions' }, opts.detailPill?.(item) ?? h('span'),
-          h('div', { class: 'detail-buttons' }, opts.detailButtons?.(item), pinButton(item, { withText: true }))),
+          h('div', { class: 'detail-buttons' }, opts.detailButtons?.(item), pinButton(item))),
         pendingPin === id ? replacePrompt(id) : null,
-        rating(item.rating, item),
-        h('h4', {}, 'Why this rating'),
-        why,
+        tilesEl(opts.tiles(item)),
+        wk ? h('div', {}, secTitle('cal', wk.label), weekStrip(wk)) : null,
+        h('div', {}, secTitle('check', `Why it’s rated ${item.rating.score ?? '–'}`), whyChips(item.rating.factors)),
         opts.detailBody(item)),
     );
   }
@@ -637,7 +637,9 @@ export function createPlacesTab(opts) {
   // the rest of the page (other tabs, Notifications) has finished setting up.
   setTimeout(syncDialogWithHash, 0);
 
-  const api = { redrawMap, openDetail, pinned: () => [...pinned], refresh, setFilter, days: () => list.days ?? 3, refreshList: () => updateList(), setPinned, openList: () => setListOpen(true), onPinsChange: null };
+  const api = { redrawMap, openDetail, pinned: () => [...pinned], refresh, setFilter, days: () => list.days ?? 3, refreshList: () => updateList(), setPinned, openList: () => setChip('all'), onPinsChange: null };
   instances.push(api);
   return api;
 }
+
+export { arrow };

@@ -3,11 +3,12 @@
 import { svg, timeChart } from './charts.js';
 import { setTideLevel } from './background.js';
 import { createPlacesTab, stateFilter } from './places.js';
+import { arrow, ico } from './icons.js';
 import { nextAlertCard, notifyButton } from './alerts.js';
-import { inRangeBestBetCard, loadRider, openProfile, recommendPill } from './rider.js';
+import { loadRider, openProfile } from './rider.js';
 import { distanceMi, surfBlockers } from './recommend.js';
 import { uvAdvice, wetsuitFor } from './gear.js';
-import { fitDays, fitToday, hasProfile, onProfileChange, profileText, setSkills } from './skill.js';
+import { fitDays, hasProfile, onProfileChange, profileText, setSkills } from './skill.js';
 import {
   add, chartSlot, compass, dataTable, drawCharts, formatShortDate, formatTime,
   h, num, ok, stat, unavailable,
@@ -51,43 +52,41 @@ export function renderSurf(surfSection) {
       allNote: `${section.items.length} US surf spots`,
     },
     pinKey: 'ssr-surf-pinned',
-    listKey: 'ssr-surf-list-v2', // (v2: the default sort became A–Z)
+    listKey: 'ssr-surf-list-v3', // (v3: redesign; best rating first, filter chips)
     filters: [
       { id: 'area', label: 'Area', allLabel: 'All areas', options: AREAS, test: (s, v) => s.area === v },
       stateFilter(section.items),
     ],
     lookAhead: true,
     sorts: [
-      { value: 'name', label: 'A–Z', compare: () => 0 }, // (ties are always broken A–Z)
       { value: 'rating', label: 'Best rating', compare: (a, b) => (b.rating.score ?? 0) - (a.rating.score ?? 0) || (period(b) ?? 0) - (period(a) ?? 0) },
+      { value: 'name', label: 'A–Z', compare: () => 0 }, // (ties are always broken A–Z)
       { value: 'waves', label: 'Biggest waves', compare: (a, b) => waveFt(b) - waveFt(a) },
       { value: 'period', label: 'Longest period', compare: (a, b) => (period(b) ?? 0) - (period(a) ?? 0) },
     ],
     searchPlaceholder: 'Search by beach, town or state',
     matches,
-    // Your level and board come from your Rider Profile (changed only on the
-    // Profile tab). Here: just a switch to show only beaches that fit you.
-    extraControls: fitControls,
-    extraFilter: (s) => !fitOnly || !hasProfile() || Boolean(firstFit(s)),
-    // A small tag on beaches that suit your level/board in the look-ahead window
-    rowExtras: (s) => {
-      const d = hasProfile() ? firstFit(s) : null;
-      return d ? h('span', { class: 'fit-tag' }, `✓ Fits you ${d.label}`) : null;
-    },
-    rowStats: (s) => {
-      const w = ok(s.wind) ? ` · ${s.wind.data.speedMph} mph ${s.wind.data.relative}` : '';
+    rowMeta: (s) => {
+      const w = ok(s.wind) ? s.wind.data : null;
       const t = waterTemp(s);
-      const uv = ok(s.wind) && s.wind.data.uvIndexMax != null ? ` · UV ${Math.round(s.wind.data.uvIndexMax)}` : '';
-      return `${ok(s.waves) ? `${s.waves.data.heightFt} ft` : '—'} @ ${num(period(s), ' s')}${w}${t ? ` · Water ${t.f}°F` : ''}${uv}`;
+      const mi = milesAway(s);
+      return [
+        w ? [arrow(w.directionDeg), `${w.speedMph} mph ${REL[w.relative] ?? w.relative}`] : null,
+        t ? [ico('drop'), `${t.f}°`] : null,
+        mi != null ? [ico('pin'), `${mi} mi`] : null,
+      ];
     },
-    tile: spotTile,
+    rowValue: (s) => (ok(s.waves) ? [`${s.waves.data.heightFt} ft`, `@ ${num(period(s), ' s')}`] : ['—', 'no wave data']),
+    week: waveWeek,
+    tiles: surfTiles,
+    summary: (s) => {
+      const w = ok(s.wind) ? ` with ${s.wind.data.speedMph} mph ${s.wind.data.relative} wind` : '';
+      return ok(s.waves) ? `${s.waves.data.heightFt} ft at ${num(period(s), ' s')}${w}.` : s.rating.reason;
+    },
     detailPill: (s) => (s.beachFacingDeg != null ? h('span', { class: 'pill' }, `Faces ${compass(s.beachFacingDeg)} (${s.beachFacingDeg}°)`) : null),
     detailBody,
     detailButtons: (s) => notifyButton('surf', s),
-    top: () => [inRangeBestBetCard('surf', (id) => tab.openDetail(id))],
-    recs: () => recommendPill('surf', (id) => tab.openDetail(id)),
     afterMine: (pinnedIds) => [drawTideCard(pinnedIds)],
-    mapIcon: 'wave',
     mapLabel: 'surf spots',
     after: () => nextAlertCard('surf'),
   });
@@ -96,43 +95,51 @@ export function renderSurf(surfSection) {
   return tab;
 }
 
-// ---------- Fits you ----------
+// ---------- The redesign's tiles, week and row numbers ----------
 
-// "Only beaches that fit me" (remembered on this device; on unless you turn it off)
-let fitOnly = (() => { try { return localStorage.getItem('ssr-surf-fitonly') !== '0'; } catch { return true; } })();
-
-// The first day in the "Look ahead" window when this beach fits you: { label: 'today' | 'Sat' }
-function firstFit(s) {
-  const days = fitDays(s).slice(0, tab?.days() ?? 3);
-  const i = days.findIndex((d) => d.fits);
-  if (i === -1) return null;
-  return { label: i === 0 ? 'today' : new Date(`${days[i].date}T12:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }) };
+const REL = { offshore: 'off', onshore: 'on', 'cross-shore': 'cross' };
+const hour12 = (hr) => `${hr % 12 || 12} ${hr >= 12 ? 'PM' : 'AM'}`;
+function milesAway(s) {
+  const r = loadRider();
+  return r.home ? distanceMi(r.home, s) : null;
 }
 
-// Under the list's dropdowns: your profile (read-only) and the switch
-function fitControls() {
-  const wrap = h('div', { class: 'fit-controls' });
-  const draw = () => {
-    const link = h('button', { type: 'button', class: 'text-button inline-link' }, hasProfile() ? 'Change in Profile' : 'Set it in your Profile');
-    link.addEventListener('click', openProfile);
-    if (!hasProfile()) {
-      wrap.replaceChildren(h('p', { class: 'fine' }, 'Add your level and board to see which beaches fit you. ', link));
-      return;
-    }
-    const box = h('input', { type: 'checkbox', id: 'surf-fit-only' });
-    box.checked = fitOnly;
-    box.addEventListener('change', () => {
-      fitOnly = box.checked;
-      try { localStorage.setItem('ssr-surf-fitonly', fitOnly ? '1' : '0'); } catch { /* ignore */ }
-      tab.refreshList();
-    });
-    wrap.replaceChildren(
-      h('label', { class: 'switch-row', for: 'surf-fit-only' }, box, h('span', {}, 'Only beaches that fit me')),
-      h('p', { class: 'fine' }, `For ${/^[aeiou]/i.test(profileText()) ? 'an' : 'a'} ${profileText()}, from your Rider Profile. `, link));
+// Wave height for the next 7 days (bold on days 3 ft+ at 11 s+; shortcut: no per-day rating in the data)
+function waveWeek(s) {
+  if (!ok(s.waves) || !s.waves.data.days?.length) return null;
+  const days = s.waves.data.days.slice(0, 7);
+  return {
+    label: 'Wave height this week',
+    vals: days.map((d) => d.ft),
+    dates: days.map((d) => d.date),
+    color: 'var(--water)',
+    hot: (v, i) => v >= 3 && (days[i].s ?? 0) >= 11,
+    fmt: (v) => (v == null ? '–' : Number(v).toFixed(1)),
   };
-  draw();
-  onProfileChange(draw);
-  return wrap;
+}
+
+function surfTiles(s) {
+  const w = ok(s.waves) ? s.waves.data : null;
+  const wind = ok(s.wind) ? s.wind.data : null;
+  const g = gear(s);
+  const st = section.tideStations[s.tideStation];
+  const tide = nextTides(st);
+  const first = tide && [tide.high, tide.low].filter(Boolean).sort((a, b) => Date.parse(a.t) - Date.parse(b.t))[0];
+  const second = tide && [tide.high, tide.low].find((e) => e && e !== first);
+  const win = wind?.days?.[0]?.window;
+  const uvTip = g.uv != null ? uvAdvice(g.uv) : null;
+  return [
+    { k: 'Waves', icon: ico('wave'), c: 'var(--water)', v: w ? `${w.heightFt} ft` : '—', s: w ? `@ ${num(period(s), ' s')}` : 'No data' },
+    { k: 'Swell', icon: arrow(w?.directionDeg), c: 'var(--water)', v: w ? compass(w.directionDeg) : '—', s: w ? `from ${w.directionDeg}°` : '' },
+    { k: 'Wind', icon: arrow(wind?.directionDeg), v: wind ? `${wind.speedMph} mph` : '—', s: wind ? wind.relative[0].toUpperCase() + wind.relative.slice(1) : 'No data', tone: wind?.relative === 'offshore' ? 'good' : wind?.relative === 'onshore' ? 'warn' : '', title: wind ? `Gusts ${wind.gustMph} mph` : '' },
+    { k: 'Water', icon: ico('drop'), c: 'var(--water)', v: g.t ? `${g.t.f}°` : '—', s: g.suit?.suit ?? '' },
+    { k: 'Air', icon: ico('temp'), c: 'var(--look)', v: g.air != null ? `${g.air}°` : '—', s: g.airHigh != null ? `High ${g.airHigh}°` : '' },
+    { k: 'UV', icon: ico('sun'), c: 'var(--look)', v: g.uv != null ? String(Math.round(g.uv)) : '—', s: uvTip?.level ?? 'No data', tone: g.uv >= 6 ? 'warn' : '' },
+    first
+      ? { k: first.type === 'H' ? 'High tide' : 'Low tide', icon: ico('tide'), c: 'var(--water)', v: formatTime(first.t, st.timezone), s: second ? `${second.type === 'H' ? 'High' : 'Low'} ${formatTime(second.t, st.timezone)}` : `${first.ft.toFixed(1)} ft` }
+      : { k: 'Tide', icon: ico('tide'), c: 'var(--water)', v: '—', s: 'No station' },
+    { k: 'Best', icon: ico('clock'), c: 'var(--go)', v: win?.from != null ? `${hour12(win.from)}–${hour12(win.to)}` : '—', s: win?.from != null ? 'Cleanest wind' : 'No clean window', tone: win?.from != null ? 'good' : '' },
+  ];
 }
 
 // ---------- Tides ----------
@@ -257,16 +264,6 @@ export function updateTideBackground() {
 
 // ---------- Cards ----------
 
-function waveStats(s) {
-  const w = s.waves;
-  const t = waterTemp(s);
-  return h('div', { class: 'stats' },
-    stat('Waves', ok(w) ? `${w.data.heightFt} ft` : '—'),
-    stat('Period', num(period(s), ' s')),
-    stat(ok(w) ? `From ${w.data.directionDeg}°` : 'From', ok(w) ? compass(w.data.directionDeg) : '—'),
-    stat('Water', t ? `${t.f}°F${t.modelled ? '*' : ''}` : '—'));
-}
-
 // Wetsuit for today's water (one step warmer if the air is cold or windy) and
 // sun protection for the UV index
 function gear(s) {
@@ -325,24 +322,6 @@ function buoyText(s) {
   return `${b.stationName} (${b.stationId}${b.distanceKm != null ? `, ${b.distanceKm} km` : ''}): ${num(b.data.waveHeightFt, ' ft')} @ ${num(b.data.dominantPeriodS, ' s')}, measured ${formatTime(b.data.observedAt, s.timezone)}`;
 }
 
-// A pinned beach's tile: waves and water, plus whether it fits you, the wind
-// and the wetsuit. Details has the rest.
-function spotTile(s) {
-  const t = waterTemp(s);
-  const g = gear(s);
-  const parts = [];
-  if (hasProfile() && fitToday(s).fits) parts.push('✓ Fits you');
-  if (ok(s.wind)) parts.push(`${s.wind.data.speedMph} mph ${s.wind.data.relative}`);
-  if (g.suit) parts.push(g.suit.suit);
-  return {
-    stats: [
-      ok(s.waves) ? `${s.waves.data.heightFt} ft @ ${num(period(s), ' s')}` : 'Waves —',
-      t ? `Water ${t.f}°F` : 'Water —',
-    ],
-    insight: parts.join(' · ') || s.rating.reason,
-  };
-}
-
 // ---------- Detail view ----------
 
 function detailBody(s) {
@@ -350,7 +329,6 @@ function detailBody(s) {
   const t = waterTemp(s);
   return [
     h('h4', {}, 'Conditions'),
-    waveStats(s),
     t?.modelled ? h('p', { class: 'fine' }, '* Water temperature is modelled; no buoy reading.') : null,
     h('dl', { class: 'facts' },
       h('dt', {}, 'Wind'), h('dd', {}, windText(s)),

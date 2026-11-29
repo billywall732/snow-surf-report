@@ -385,7 +385,14 @@ function placeLabel(text, id, x, y, k, zoom, view, placed) {
 
 // Map icons. Each stands on the place's location (the point is the middle of the
 // icon's base) and is about 18 x 14 units; s scales it.
-const ICONS = { peak, wave };
+const ICONS = { peak, wave, dot };
+
+// A round pin colored by today's verdict (the redesign's map). Sits just above its spot.
+function dot(s) {
+  const g = svg('g', { class: 'map-icon' });
+  g.append(svg('circle', { cx: 0, cy: -7 * s, r: 7 * s, class: 'icon-body' }));
+  return g;
+}
 
 // A small mountain: a peak with a snowcap.
 function peak(s) {
