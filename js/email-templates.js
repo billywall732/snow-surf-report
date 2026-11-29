@@ -46,9 +46,11 @@ const ratedText = (min) => (min >= 5 ? 'rated 5' : min === 4 ? 'rated 4 or 5' : 
 const verdictWord = (score) => (score >= 4 ? 'a Go' : 'worth a look');
 
 // The Status tile: [label, short value, detail], from the same status as statusText()
+// Nothing checks live status, so a passed opening date is "season started", never "open".
+const shortDate = (d) => new Date(`${d}T12:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 function statusTile(r) {
   const s = r.season ?? {};
-  if (s.status === 'open') return ['Status', s.assumed ? 'Likely open' : 'Open', s.assumed ? 'peak season' : 'per schedule'];
+  if (s.status === 'open') return s.assumed ? ['Status', 'Likely open', 'peak season'] : ['Status', 'Season started', `${shortDate(s.opensOn)} · not live-checked`];
   if (s.status === 'closed') return ['Status', 'Closed', s.opensOn ? statusText(r) : 'for the season'];
   return ['Status', 'Not checked', 'no live feed'];
 }
@@ -56,8 +58,8 @@ function statusTile(r) {
 // Open status in words. Unknown is never worded as closed.
 export function statusText(r) {
   const s = r.season ?? {};
-  if (s.status === 'open') return s.assumed ? 'likely open' : 'open';
-  if (s.status === 'closed') return s.opensOn ? `opens ${new Date(`${s.opensOn}T12:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}` : 'closed for the season';
+  if (s.status === 'open') return s.assumed ? 'likely open' : `season started ${shortDate(s.opensOn)} · not live-checked`;
+  if (s.status === 'closed') return s.opensOn ? `opens ${shortDate(s.opensOn)}` : 'closed for the season';
   return 'status not checked';
 }
 
@@ -326,7 +328,7 @@ export function snowAlert({ alerts, waiting = [], inches: minInches = 6, lookAhe
       <div class="ink2" style="font-size:13.5px;line-height:1.45;color:${c.ink2};padding-top:2px;">It isn’t confirmed open yet (${escape(statusText(w.item))}), so it waits for Friday’s planner.</div></td></tr></table>`)).join('');
   const snowy = days.filter((d) => d.inches > 0);
   const biggest = days.reduce((m, d) => (d.inches > m.inches ? d : m), days[0]);
-  const preheader = `${r.name} is ${status}${snowy.length ? `, and most of the snow lands ${dayLong(biggest.date)}` : ''}.`;
+  const preheader = `${r.name}: ${status}${snowy.length ? `, and most of the snow lands ${dayLong(biggest.date)}` : ''}.`;
   const text = [
     `${head} over the next ${days.length} days (${place(r)}, ${status})`,
     days.map((d) => `${dayShort(d.date)} ${inch(d.inches)}`).join(' · '),
@@ -384,7 +386,7 @@ export function weekendPlanner({ surfDays = [], snow = [], siteUrl }) {
     const list = [...snow].sort((a, b) => b.inches - a.inches).slice(0, 5);
     const max = Math.max(...list.map((s) => s.inches), 0.1);
     const lead = list[0];
-    const leadText = lead.item.season?.status === 'open' ? `${lead.item.name} is ${statusText(lead.item)}, with ${inch(lead.inches)} coming` : `${lead.item.name} has ${inch(lead.inches)} coming`;
+    const leadText = lead.item.season?.status === 'open' ? `${lead.item.name} (${statusText(lead.item)}) has ${inch(lead.inches)} coming` : `${lead.item.name} has ${inch(lead.inches)} coming`;
     const note = (s) => {
       const obs = ok(s.item.observed) ? s.item.observed.data : null;
       return [passName(s.item), obs?.depthNow != null ? `${inch(obs.depthNow)} base` : null, statusText(s.item)].filter(Boolean).join(' · ');

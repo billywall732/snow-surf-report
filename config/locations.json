@@ -19,10 +19,10 @@
         ],
         "coordSource": "Wikidata Q4690826",
         "season": {
-          "opensOn": "2026-11-28",
+          "opensOn": null,
           "closesOn": null,
-          "note": "Opening day announced on the home page. Checked 2026-11-29.",
-          "source": "https://www.aftonalps.com/"
+          "note": "Dropped: the home page no longer shows an opening date. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 874 km away; using Open-Meteo's modelled snow depth.",
@@ -124,7 +124,7 @@
         "season": {
           "opensOn": "2026-11-28",
           "closesOn": "2027-04-25",
-          "note": "2026/27 season dates, conditions permitting. Checked 2026-11-29.",
+          "note": "2026/27 season dates, conditions permitting. The same page also still shows a \"closed for the season\" banner. Checked 2026-11-29.",
           "source": "https://www.alyeskaresort.com/about-the-mountain/"
         },
         "snotel": {
@@ -695,10 +695,10 @@
         "timezone": "America/Los_Angeles",
         "coordSource": "Wikidata Q1624333",
         "season": {
-          "opensOn": "2026-11-28",
+          "opensOn": null,
           "closesOn": null,
-          "note": "Limited opening (Chinook Express only). Checked 2026-11-29.",
-          "source": "https://www.crystalmountainresort.com/media/news/whats-new-2627"
+          "note": "Dropped: the 26/27 news page doesn't state an opening date. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": {
           "triplet": "642:WA:SNTL",
@@ -1585,10 +1585,10 @@
         ],
         "coordSource": "Wikidata Q7081931",
         "season": {
-          "opensOn": "2026-11-28",
+          "opensOn": null,
           "closesOn": null,
-          "note": "2026 Opening Day event page. Checked 2026-11-29.",
-          "source": "https://www.okemo.com/explore-the-resort/activities-and-events/event-detail.aspx?id=%7B55d8d5c9-4bfe-499e-9905-b4a26450a4e4%7D"
+          "note": "Dropped: the event page is titled 'Opening Day 2024-2025' though dated Nov 28, 2026, so it's unclear. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2480 km away; using Open-Meteo's modelled snow depth.",
@@ -1836,10 +1836,10 @@
         "timezone": "America/Los_Angeles",
         "coordSource": "Wikidata Q7511301",
         "season": {
-          "opensOn": "2026-11-25",
+          "opensOn": null,
           "closesOn": null,
-          "note": "Resort's 2026/27 Opening Day event page. Closing date not announced.",
-          "source": "https://sierraattahoe.com/events/2026-27-opening-day/"
+          "note": "Dropped: the 2026/27 Opening Day page now says 'Event Has Passed' and no longer shows the date. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": {
           "triplet": "463:CA:SNTL",
@@ -2085,10 +2085,10 @@
         "timezone": "America/Denver",
         "coordSource": "Wikidata Q7558292",
         "season": {
-          "opensOn": "2026-11-20",
+          "opensOn": null,
           "closesOn": null,
-          "note": "Opening party date, conditions permitting. Checked 2026-11-29.",
-          "source": "https://www.solitudemountain.com/plan-your-trip/deals-and-packages/midweek-passes"
+          "note": "Dropped: the midweek pass page no longer shows the Nov 20 opening date. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": {
           "triplet": "366:UT:SNTL",
@@ -2485,7 +2485,7 @@
         "season": {
           "opensOn": "2026-12-11",
           "closesOn": null,
-          "note": "Target opening date. Checked 2026-11-29.",
+          "note": "Target opening date on the season pass page; the page gives no year, but it is selling the upcoming (2026-27) season. Checked 2026-11-29.",
           "source": "https://www.highlandsharborsprings.com/season-passes"
         },
         "snotel": null,

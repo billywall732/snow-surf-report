@@ -112,7 +112,9 @@ export function renderSnow(snowSection) {
 // ---------- The redesign's tiles, week and row numbers ----------
 
 const inch = (v) => (v == null ? '—' : `${Number(v) >= 10 ? Math.round(v) : Math.round(v * 10) / 10}″`);
-const statusText = (season) => (season.status === 'open' ? (season.assumed ? 'Likely open (peak season)' : 'Open') : season.status === 'closed' ? 'Closed' : 'Open status not checked');
+// Nothing checks live status, so a passed opening date reads "Season started", never "Open"
+const startedText = (season) => `Season started ${formatShortDate(season.opensOn)} · not live-checked`;
+const statusText = (season) => (season.status === 'open' ? (season.assumed ? 'Likely open (peak season)' : startedText(season)) : season.status === 'closed' ? 'Closed' : 'Open status not checked');
 
 // Snowfall for the next 7 days (bold on days with 2″ or more)
 function snowWeek(r) {
@@ -137,7 +139,9 @@ function snowTiles(r) {
     { k: 'Wind', icon: ico('wind'), v: d0 ? `${d0.windMax} mph` : '—', s: d0 ? `Gusts ${d0.gustMax}` : '', tone: d0?.gustMax >= 40 ? 'warn' : '' },
     { k: 'Steep', icon: ico('mountain'), v: adv != null ? `${adv}%` : '—', s: 'advanced' },
     s.status === 'open'
-      ? { k: 'Status', icon: ico('flag'), c: 'var(--go)', v: 'Open', s: s.assumed ? 'peak season' : 'per schedule', tone: 'good' }
+      ? (s.assumed
+        ? { k: 'Status', icon: ico('flag'), c: 'var(--go)', v: 'Likely open', s: 'peak season' }
+        : { k: 'Status', icon: ico('flag'), c: 'var(--go)', v: 'Started', s: `${formatShortDate(s.opensOn)} · not live-checked` })
       : s.status === 'closed'
         ? { k: 'Status', icon: ico('flag'), c: 'var(--look)', v: 'Closed', s: s.opensOn ? `opens ${formatShortDate(s.opensOn)}` : 'for the season', tone: 'warn' }
         : { k: 'Status', icon: ico('flag'), v: '—', s: 'not checked' },
@@ -148,7 +152,7 @@ function snowTiles(r) {
 
 function seasonPill(season) {
   let text = 'Open status not checked';
-  if (season.status === 'open') text = season.assumed ? 'Likely open (peak season)' : 'Open (per schedule)';
+  if (season.status === 'open') text = season.assumed ? 'Likely open (peak season)' : startedText(season);
   else if (season.status === 'closed') {
     text = season.opensOn ? `Opens ${formatShortDate(season.opensOn)}` : 'Closed for the season';
   }
@@ -299,12 +303,12 @@ function detailBody(r) {
   ];
 }
 
-// "Opened Nov 23 · closes Apr 19 (announcement)", from the dates in config/locations.json
+// "Started Nov 23 · closes Apr 19 (announcement)", from the dates in config/locations.json
 function seasonText(s) {
   if (!s.opensOn && !s.closesOn) return 'Dates not announced';
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
   const parts = [
-    s.opensOn ? `${s.opensOn <= today ? 'Opened' : 'Opens'} ${formatShortDate(s.opensOn)}` : null,
+    s.opensOn ? `${s.opensOn <= today ? 'Started' : 'Opens'} ${formatShortDate(s.opensOn)}` : null,
     s.closesOn ? `closes ${formatShortDate(s.closesOn)}` : 'closing date not announced',
   ].filter(Boolean);
   return [parts.join(' · '), s.sourceUrl ? [' (', h('a', { href: s.sourceUrl, target: '_blank', rel: 'noopener' }, 'announcement'), ')'] : null];
