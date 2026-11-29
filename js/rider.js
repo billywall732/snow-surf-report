@@ -10,7 +10,7 @@ import { ratingBar } from './charts.js';
 import { h, scoreLabel, state, bestBetCard as globalBestBetCard } from './ui.js';
 import { CITIES } from './cities.js';
 import {
-  distanceMi, EMPTY_RIDER, hasSkiRider, normalizeRider, recommend, RIDE_TYPES, SKI_LEVELS, SKI_WANTS, skiText,
+  distanceMi, EMPTY_RIDER, hasSkiRider, normalizeRider, recommend, RIDE_TYPES, SKI_LEVELS, SKI_WANTS, skiFit, skiText, surfFit,
   TRAVEL_MILES, travelLimit, withinTravelRange,
 } from './recommend.js';
 import { hasProfile, loadProfile, onProfileChange, profileChips, profileText } from './skill.js';
@@ -100,6 +100,44 @@ function picksList(kind, openDetail, count = 3) {
       : h('p', { class: 'empty' }, rider.home
         ? `No ${many} ${homeText(rider, kind)} fit your profile today.`
         : `No ${many} fit your profile today.`));
+}
+
+// ---------- For the Snow and Surf home pages (redesign) ----------
+
+// Is this place a match for your profile? { ok, fits, reasons, blockers }
+// ok: nothing rules it out (pass, snowboards, cold water, too far); fits: surf waves suit you today
+export function fitFor(kind, item) {
+  const rider = loadRider();
+  const r = kind === 'snow'
+    ? skiFit(item, rider, { checkDistance: true })
+    : surfFit(item, rider, loadProfile(), state.report.sections.surf.skills, { checkDistance: true });
+  const fits = kind === 'surf' && hasProfile() ? r.reasons.includes('Fits your level and board today') : null;
+  return { ...r, ok: !r.blockers.length, fits };
+}
+export const inRange = (kind, item) => withinTravelRange(item, loadRider(), kind);
+// Is a profile set for this sport? (Otherwise "Fits me" shows everything)
+export const profileSet = (kind) => (kind === 'snow' ? hasSkiRider(loadRider()) : surfSetUp(loadRider()));
+
+// The hero card's place: the best match for you, or the day's best bet. { item, reasons, blockers, mine }
+export function pickFor(kind) {
+  const section = state.report.sections[kind];
+  if (profileSet(kind)) {
+    const pick = recommend(kind, state.report, loadRider(), loadProfile(), 1).picks[0];
+    if (pick) return { item: pick.item, reasons: pick.reasons.filter(Boolean), blockers: [], mine: true };
+  }
+  const item = section.items.find((x) => x.id === section.bestBet?.id)
+    ?? [...section.items].sort((a, b) => (b.rating.score ?? 0) - (a.rating.score ?? 0))[0];
+  const f = item ? fitFor(kind, item) : { reasons: [], blockers: [] };
+  return item ? { item, reasons: profileSet(kind) ? f.reasons : [], blockers: profileSet(kind) ? f.blockers : [], mine: false } : null;
+}
+
+// "Intermediate on a longboard · within 100 mi of Pasadena, CA"
+export function riderLine(kind) {
+  const rider = loadRider();
+  const who = kind === 'snow'
+    ? skiText(rider)
+    : [hasProfile() ? profileText() : '', rider.surf.minWaterF ? `water ${rider.surf.minWaterF}°F+` : ''].filter(Boolean).join(' · ');
+  return [who, homeText(rider, kind)].filter(Boolean).join(' · ') || 'Not set up yet: tell us how you ride';
 }
 
 export function inRangeBestBetCard(kind, onDetails) {
