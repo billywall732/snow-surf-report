@@ -33,7 +33,9 @@
           "source": "Wikipedia (Afton Alps)"
         },
         "acres": 300,
-        "acresSource": "Wikipedia (Afton Alps)"
+        "acresSource": "Wikipedia (Afton Alps)",
+        "cam_url": "https://www.aftonalps.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Afton Alps mountain cams →"
       },
       {
         "id": "alpine-valley-oh",
@@ -60,7 +62,9 @@
         "snotelTodo": "Nearest SNOTEL is 1853 km away; using Open-Meteo's modelled snow depth.",
         "terrainParks": true,
         "acres": 72,
-        "acresSource": "Wikipedia (Alpine Valley Ski Area)"
+        "acresSource": "Wikipedia (Alpine Valley Ski Area)",
+        "cam_url": "https://www.alpinevalleyohio.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Alpine Valley mountain cams →"
       },
       {
         "id": "alta",
@@ -100,7 +104,9 @@
         "skiersOnly": true,
         "skiersOnlyNote": "Alta does not allow snowboarding.",
         "acres": 2614,
-        "acresSource": "Wikipedia (Alta Ski Area)"
+        "acresSource": "Wikipedia (Alta Ski Area)",
+        "cam_url": "https://www.alta.com/weather",
+        "cam_label": "Alta cams (on the conditions page) →"
       },
       {
         "id": "alyeska",
@@ -137,7 +143,9 @@
           "source": "Wikipedia (Alyeska Resort)"
         },
         "acres": 1400,
-        "acresSource": "Wikipedia (Alyeska Resort)"
+        "acresSource": "Wikipedia (Alyeska Resort)",
+        "cam_url": "https://www.alyeskaresort.com/webcams/",
+        "cam_label": "Alyeska Resort mountain cams →"
       },
       {
         "id": "arapahoe-basin",
@@ -175,7 +183,9 @@
         },
         "terrainParks": false,
         "acres": 1428,
-        "acresSource": "Wikipedia (Arapahoe Basin)"
+        "acresSource": "Wikipedia (Arapahoe Basin)",
+        "cam_url": "https://www.arapahoebasin.com/mountain-cams/",
+        "cam_label": "Arapahoe Basin mountain cams →"
       },
       {
         "id": "aspen-snowmass",
@@ -206,7 +216,9 @@
         ],
         "terrainParks": true,
         "acres": 5527,
-        "acresSource": "Resort figures (approx.)"
+        "acresSource": "Resort figures (approx.)",
+        "cam_url": "https://www.aspensnowmass.com/four-mountains/mountain-cams",
+        "cam_label": "Aspen Snowmass mountain cams →"
       },
       {
         "id": "attitash",
@@ -239,7 +251,9 @@
           "source": "Wikipedia (Attitash Mountain Resort)"
         },
         "acres": 311,
-        "acresSource": "Resort figures (approx.)"
+        "acresSource": "Resort figures (approx.)",
+        "cam_url": "https://www.attitash.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Attitash mountain cams →"
       },
       {
         "id": "beaver-creek",
@@ -277,7 +291,9 @@
         },
         "terrainParks": true,
         "acres": 2082,
-        "acresSource": "Wikipedia (Beaver Creek Resort)"
+        "acresSource": "Wikipedia (Beaver Creek Resort)",
+        "cam_url": "https://www.beavercreek.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Beaver Creek mountain cams →"
       },
       {
         "id": "big-bear",
@@ -311,7 +327,9 @@
           "source": "Wikipedia (Snow Summit)"
         },
         "acres": 438,
-        "acresSource": "Resort figures (approx.)"
+        "acresSource": "Resort figures (approx.)",
+        "cam_url": "https://www.bigbearmountainresort.com/webcams",
+        "cam_label": "Big Bear Mountain Resort mountain cams →"
       },
       {
         "id": "big-sky",
@@ -348,7 +366,9 @@
           "source": "Wikipedia (Big Sky Resort)"
         },
         "acres": 5850,
-        "acresSource": "Resort figures (approx.)"
+        "acresSource": "Resort figures (approx.)",
+        "cam_url": "https://www.bigskyresort.com/current-conditions/webcams",
+        "cam_label": "Big Sky Resort mountain cams →"
       },
       {
         "id": "blue-mountain-pa",
@@ -374,7 +394,9 @@
           }
         ],
         "acres": 164,
-        "acresSource": "Wikipedia (Blue Mountain Resort)"
+        "acresSource": "Wikipedia (Blue Mountain Resort)",
+        "cam_url": "https://www.skibluemt.com/mountain-cams/",
+        "cam_label": "Blue Mountain Resort mountain cams →"
       },
       {
         "id": "boston-mills-brandywine",
@@ -401,7 +423,9 @@
         "snotelTodo": "Nearest SNOTEL is 1838 km away; using Open-Meteo's modelled snow depth.",
         "terrainParks": true,
         "acres": 88,
-        "acresSource": "Resort figures (approx.)"
+        "acresSource": "Resort figures (approx.)",
+        "cam_url": "https://www.bmbw.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Boston Mills / Brandywine mountain cams →"
       },
       {
         "id": "boyne-mountain",
@@ -428,7 +452,9 @@
         ],
         "terrainParks": true,
         "acres": 175,
-        "acresSource": "Wikipedia (Boyne Mountain Resort)"
+        "acresSource": "Wikipedia (Boyne Mountain Resort)",
+        "cam_url": "https://www.youtube.com/@BoyneMountainResort/streams",
+        "cam_label": "Boyne Mountain live cams (YouTube) →"
       },
       {
         "id": "breckenridge",
@@ -466,7 +492,9 @@
         },
         "terrainParks": true,
         "acres": 2908,
-        "acresSource": "Wikipedia (Breckenridge Ski Resort)"
+        "acresSource": "Wikipedia (Breckenridge Ski Resort)",
+        "cam_url": "https://www.breckenridge.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Breckenridge mountain cams →"
       },
       {
         "id": "brighton",
@@ -497,7 +525,9 @@
         ],
         "terrainParks": true,
         "acres": 1050,
-        "acresSource": "Wikipedia (Brighton Ski Resort)"
+        "acresSource": "Wikipedia (Brighton Ski Resort)",
+        "cam_url": "https://www.brightonresort.com/conditions",
+        "cam_label": "Brighton cams (on the conditions page) →"
       },
       {
         "id": "camelback",
@@ -531,7 +561,9 @@
         },
         "terrainParks": true,
         "acres": 166,
-        "acresSource": "Wikipedia (Camelback Mountain Resort)"
+        "acresSource": "Wikipedia (Camelback Mountain Resort)",
+        "cam_url": "https://www.camelbackresort.com/resort-information/live-cameras",
+        "cam_label": "Camelback Resort mountain cams →"
       },
       {
         "id": "copper-mountain",
@@ -568,7 +600,9 @@
           "source": "Wikipedia (Copper Mountain (Colorado))"
         },
         "acres": 2465,
-        "acresSource": "Wikipedia (Copper Mountain (Colorado))"
+        "acresSource": "Wikipedia (Copper Mountain (Colorado))",
+        "cam_url": "https://www.coppercolorado.com/the-mountain/webcams/",
+        "cam_label": "Copper Mountain mountain cams →"
       },
       {
         "id": "crested-butte",
@@ -599,7 +633,9 @@
         },
         "terrainParks": true,
         "acres": 1547,
-        "acresSource": "Wikipedia (Crested Butte Mountain Resort)"
+        "acresSource": "Wikipedia (Crested Butte Mountain Resort)",
+        "cam_url": "https://www.skicb.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Crested Butte mountain cams →"
       },
       {
         "id": "crotched-mountain",
@@ -625,7 +661,9 @@
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2556 km away; using Open-Meteo's modelled snow depth.",
         "acres": 100,
-        "acresSource": "Resort figures (approx.)"
+        "acresSource": "Resort figures (approx.)",
+        "cam_url": "https://www.crotchedmtn.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Crotched Mountain mountain cams →"
       },
       {
         "id": "crystal-mountain",
@@ -663,7 +701,9 @@
         },
         "terrainParks": true,
         "acres": 2600,
-        "acresSource": "Wikipedia (Crystal Mountain (Washington))"
+        "acresSource": "Wikipedia (Crystal Mountain (Washington))",
+        "cam_url": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams/webcams",
+        "cam_label": "Crystal Mountain mountain cams →"
       },
       {
         "id": "deer-valley",
@@ -703,7 +743,9 @@
         "skiersOnly": true,
         "skiersOnlyNote": "Deer Valley does not allow snowboarding.",
         "acres": 4300,
-        "acresSource": "Wikipedia (Deer Valley)"
+        "acresSource": "Wikipedia (Deer Valley)",
+        "cam_url": "https://www.deervalley.com/explore-the-mountain/webcams",
+        "cam_label": "Deer Valley mountain cams →"
       },
       {
         "id": "eldora",
@@ -741,7 +783,9 @@
         },
         "terrainParks": true,
         "acres": 680,
-        "acresSource": "Wikipedia (Eldora Mountain Resort)"
+        "acresSource": "Wikipedia (Eldora Mountain Resort)",
+        "cam_url": "https://www.eldora.com/the-mountain/current-conditions/webcams/",
+        "cam_label": "Eldora mountain cams →"
       },
       {
         "id": "granite-peak",
@@ -768,7 +812,9 @@
         ],
         "terrainParks": true,
         "acres": 400,
-        "acresSource": "Resort figures (approx.)"
+        "acresSource": "Resort figures (approx.)",
+        "cam_url": "https://www.skigranitepeak.com/mountain-info/live-web-cams",
+        "cam_label": "Granite Peak mountain cams →"
       },
       {
         "id": "heavenly",
@@ -806,7 +852,9 @@
         },
         "terrainParks": true,
         "acres": 4800,
-        "acresSource": "Wikipedia (Heavenly Mountain Resort)"
+        "acresSource": "Wikipedia (Heavenly Mountain Resort)",
+        "cam_url": "https://www.skiheavenly.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Heavenly mountain cams →"
       },
       {
         "id": "hidden-valley-mo",
@@ -840,7 +888,9 @@
         },
         "terrainParks": true,
         "acres": 65,
-        "acresSource": "Wikipedia (Hidden Valley Ski Area)"
+        "acresSource": "Wikipedia (Hidden Valley Ski Area)",
+        "cam_url": "https://www.hiddenvalleyski.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Hidden Valley mountain cams →"
       },
       {
         "id": "hidden-valley-pa",
@@ -867,7 +917,9 @@
         "snotelTodo": "Nearest SNOTEL is 2067 km away; using Open-Meteo's modelled snow depth.",
         "terrainParks": true,
         "acres": 110,
-        "acresSource": "Wikipedia (Hidden Valley Resort (Pennsylvania))"
+        "acresSource": "Wikipedia (Hidden Valley Resort (Pennsylvania))",
+        "cam_url": "https://www.hiddenvalleyresort.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Hidden Valley mountain cams →"
       },
       {
         "id": "hunter-mountain",
@@ -894,7 +946,9 @@
         "snotelTodo": "Nearest SNOTEL is 2393 km away; using Open-Meteo's modelled snow depth.",
         "terrainParks": true,
         "acres": 320,
-        "acresSource": "Wikipedia (Hunter Mountain (ski area))"
+        "acresSource": "Wikipedia (Hunter Mountain (ski area))",
+        "cam_url": "https://www.huntermtn.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Hunter Mountain mountain cams →"
       },
       {
         "id": "jack-frost-big-boulder",
@@ -921,7 +975,9 @@
         "snotelTodo": "Nearest SNOTEL is 2315 km away; using Open-Meteo's modelled snow depth.",
         "terrainParks": true,
         "acres": 175,
-        "acresSource": "Resort figures (approx.)"
+        "acresSource": "Resort figures (approx.)",
+        "cam_url": "https://www.jfbb.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Jack Frost / Big Boulder mountain cams →"
       },
       {
         "id": "jackson-hole",
@@ -959,7 +1015,9 @@
         },
         "terrainParks": true,
         "acres": 2500,
-        "acresSource": "Wikipedia (Jackson Hole Mountain Resort)"
+        "acresSource": "Wikipedia (Jackson Hole Mountain Resort)",
+        "cam_url": "https://www.jacksonhole.com/live-mountain-cams",
+        "cam_label": "Jackson Hole mountain cams →"
       },
       {
         "id": "june-mountain",
@@ -993,7 +1051,9 @@
         },
         "terrainParks": true,
         "acres": 1500,
-        "acresSource": "Wikipedia (June Mountain)"
+        "acresSource": "Wikipedia (June Mountain)",
+        "cam_url": "https://www.junemountain.com/mountain-information/live-cams",
+        "cam_label": "June Mountain mountain cams →"
       },
       {
         "id": "keystone",
@@ -1023,7 +1083,9 @@
           "note": "Auto-picked: nearest active SNOTEL, 11,110 ft."
         },
         "acres": 3148,
-        "acresSource": "Wikipedia (Keystone Resort)"
+        "acresSource": "Wikipedia (Keystone Resort)",
+        "cam_url": "https://www.keystoneresort.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Keystone mountain cams →"
       },
       {
         "id": "killington",
@@ -1056,7 +1118,9 @@
           "source": "Wikipedia (Killington Ski Resort)"
         },
         "acres": 1509,
-        "acresSource": "Wikipedia (Killington Ski Resort)"
+        "acresSource": "Wikipedia (Killington Ski Resort)",
+        "cam_url": "https://killington.com/webcams",
+        "cam_label": "Killington-Pico mountain cams →"
       },
       {
         "id": "kirkwood",
@@ -1094,7 +1158,9 @@
         },
         "terrainParks": true,
         "acres": 2300,
-        "acresSource": "Wikipedia (Kirkwood Mountain Resort)"
+        "acresSource": "Wikipedia (Kirkwood Mountain Resort)",
+        "cam_url": "https://www.kirkwood.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Kirkwood mountain cams →"
       },
       {
         "id": "laurel-mountain",
@@ -1120,7 +1186,9 @@
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2070 km away; using Open-Meteo's modelled snow depth.",
         "acres": 70,
-        "acresSource": "Wikipedia (Laurel Mountain Ski Resort)"
+        "acresSource": "Wikipedia (Laurel Mountain Ski Resort)",
+        "cam_url": "https://www.laurelmountainski.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Laurel Mountain mountain cams →"
       },
       {
         "id": "liberty-mountain",
@@ -1154,7 +1222,9 @@
         },
         "terrainParks": true,
         "acres": 100,
-        "acresSource": "Wikipedia (Liberty Mountain Resort)"
+        "acresSource": "Wikipedia (Liberty Mountain Resort)",
+        "cam_url": "https://www.libertymountainresort.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Liberty Mountain mountain cams →"
       },
       {
         "id": "loon",
@@ -1180,7 +1250,9 @@
           }
         ],
         "acres": 370,
-        "acresSource": "Resort figures (approx.)"
+        "acresSource": "Resort figures (approx.)",
+        "cam_url": "https://www.loonmtn.com/conditions",
+        "cam_label": "Loon Mountain cams (on the conditions page) →"
       },
       {
         "id": "lutsen",
@@ -1206,7 +1278,9 @@
           }
         ],
         "acres": 593,
-        "acresSource": "Wikipedia (Lutsen Mountains)"
+        "acresSource": "Wikipedia (Lutsen Mountains)",
+        "cam_url": "https://www.lutsen.com/mountain-info/our-webcam",
+        "cam_label": "Lutsen Mountains mountain cams →"
       },
       {
         "id": "mad-river-mountain",
@@ -1232,7 +1306,9 @@
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 1705 km away; using Open-Meteo's modelled snow depth.",
         "acres": 144,
-        "acresSource": "Wikipedia (Mad River Mountain)"
+        "acresSource": "Wikipedia (Mad River Mountain)",
+        "cam_url": "https://www.skimadriver.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Mad River Mountain mountain cams →"
       },
       {
         "id": "mammoth",
@@ -1271,7 +1347,9 @@
         },
         "terrainParks": true,
         "acres": 3500,
-        "acresSource": "Wikipedia (Mammoth Mountain Ski Area)"
+        "acresSource": "Wikipedia (Mammoth Mountain Ski Area)",
+        "cam_url": "https://www.mammothmountain.com/on-the-mountain/mammoth-webcam",
+        "cam_label": "Mammoth Mountain mountain cams →"
       },
       {
         "id": "mount-snow",
@@ -1298,7 +1376,9 @@
         "snotelTodo": "Nearest SNOTEL is 2475 km away; using Open-Meteo's modelled snow depth.",
         "terrainParks": true,
         "acres": 601,
-        "acresSource": "Wikipedia (Mount Snow)"
+        "acresSource": "Wikipedia (Mount Snow)",
+        "cam_url": "https://www.mountsnow.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Mount Snow mountain cams →"
       },
       {
         "id": "mount-sunapee",
@@ -1332,7 +1412,9 @@
         },
         "terrainParks": true,
         "acres": 230,
-        "acresSource": "Wikipedia (Mount Sunapee Resort)"
+        "acresSource": "Wikipedia (Mount Sunapee Resort)",
+        "cam_url": "https://www.mountsunapee.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Mount Sunapee mountain cams →"
       },
       {
         "id": "mt-bachelor",
@@ -1370,7 +1452,9 @@
         },
         "terrainParks": true,
         "acres": 4323,
-        "acresSource": "Wikipedia (Mount Bachelor ski area)"
+        "acresSource": "Wikipedia (Mount Bachelor ski area)",
+        "cam_url": "https://www.mtbachelor.com/the-mountain/webcams/",
+        "cam_label": "Mt. Bachelor mountain cams →"
       },
       {
         "id": "mt-brighton",
@@ -1396,7 +1480,9 @@
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 1622 km away; using Open-Meteo's modelled snow depth.",
         "acres": 130,
-        "acresSource": "Resort figures (approx.)"
+        "acresSource": "Resort figures (approx.)",
+        "cam_url": "https://www.mtbrighton.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Mt. Brighton mountain cams →"
       },
       {
         "id": "northstar",
@@ -1434,7 +1520,9 @@
         },
         "terrainParks": true,
         "acres": 3170,
-        "acresSource": "Wikipedia (Northstar California)"
+        "acresSource": "Wikipedia (Northstar California)",
+        "cam_url": "https://www.northstarcalifornia.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Northstar mountain cams →"
       },
       {
         "id": "okemo",
@@ -1461,7 +1549,9 @@
         "snotelTodo": "Nearest SNOTEL is 2480 km away; using Open-Meteo's modelled snow depth.",
         "terrainParks": true,
         "acres": 667,
-        "acresSource": "Wikipedia (Okemo Mountain)"
+        "acresSource": "Wikipedia (Okemo Mountain)",
+        "cam_url": "https://www.okemo.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Okemo mountain cams →"
       },
       {
         "id": "palisades-tahoe",
@@ -1492,7 +1582,9 @@
         ],
         "terrainParks": true,
         "acres": 3600,
-        "acresSource": "Wikipedia (Palisades Tahoe)"
+        "acresSource": "Wikipedia (Palisades Tahoe)",
+        "cam_url": "https://www.palisadestahoe.com/mountain-information/webcams",
+        "cam_label": "Palisades Tahoe mountain cams →"
       },
       {
         "id": "paoli-peaks",
@@ -1526,7 +1618,9 @@
         },
         "terrainParks": true,
         "acres": 65,
-        "acresSource": "Resort figures (approx.)"
+        "acresSource": "Resort figures (approx.)",
+        "cam_url": "https://www.paolipeaks.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Paoli Peaks mountain cams →"
       },
       {
         "id": "park-city",
@@ -1564,7 +1658,9 @@
         },
         "terrainParks": true,
         "acres": 6700,
-        "acresSource": "Wikipedia (Park City Mountain Resort)"
+        "acresSource": "Wikipedia (Park City Mountain Resort)",
+        "cam_url": "https://www.parkcitymountain.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Park City mountain cams →"
       },
       {
         "id": "roundtop",
@@ -1598,7 +1694,9 @@
         },
         "terrainParks": true,
         "acres": 103,
-        "acresSource": "Wikipedia (Roundtop Mountain Resort)"
+        "acresSource": "Wikipedia (Roundtop Mountain Resort)",
+        "cam_url": "https://www.skiroundtop.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Roundtop mountain cams →"
       },
       {
         "id": "schweitzer",
@@ -1636,7 +1734,9 @@
         },
         "terrainParks": true,
         "acres": 2900,
-        "acresSource": "Wikipedia (Schweitzer Mountain)"
+        "acresSource": "Wikipedia (Schweitzer Mountain)",
+        "cam_url": "https://www.schweitzer.com/mountain-info/webcam",
+        "cam_label": "Schweitzer mountain cams →"
       },
       {
         "id": "seven-springs",
@@ -1670,7 +1770,9 @@
         },
         "terrainParks": true,
         "acres": 285,
-        "acresSource": "Wikipedia (Seven Springs Mountain Resort)"
+        "acresSource": "Wikipedia (Seven Springs Mountain Resort)",
+        "cam_url": "https://www.7springs.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Seven Springs mountain cams →"
       },
       {
         "id": "sierra-at-tahoe",
@@ -1708,7 +1810,9 @@
         },
         "terrainParks": true,
         "acres": 2000,
-        "acresSource": "Wikipedia (Sierra-at-Tahoe)"
+        "acresSource": "Wikipedia (Sierra-at-Tahoe)",
+        "cam_url": "https://sierraattahoe.com/live-cams/",
+        "cam_label": "Sierra-at-Tahoe mountain cams →"
       },
       {
         "id": "snow-creek",
@@ -1734,7 +1838,9 @@
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 873 km away; using Open-Meteo's modelled snow depth.",
         "acres": 25,
-        "acresSource": "Resort figures (approx.)"
+        "acresSource": "Resort figures (approx.)",
+        "cam_url": "https://www.skisnowcreek.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Snow Creek mountain cams →"
       },
       {
         "id": "snow-valley",
@@ -1768,7 +1874,9 @@
         },
         "terrainParks": true,
         "acres": 240,
-        "acresSource": "Wikipedia (Snow Valley Mountain Resort)"
+        "acresSource": "Wikipedia (Snow Valley Mountain Resort)",
+        "cam_url": "https://www.bigbearmountainresort.com/webcams/snow-valley",
+        "cam_label": "Snow Valley mountain cams →"
       },
       {
         "id": "snowbasin",
@@ -1806,7 +1914,9 @@
         },
         "terrainParks": true,
         "acres": 3000,
-        "acresSource": "Wikipedia (Snowbasin)"
+        "acresSource": "Wikipedia (Snowbasin)",
+        "cam_url": "https://www.snowbasin.com/the-mountain/web-cams/",
+        "cam_label": "Snowbasin mountain cams →"
       },
       {
         "id": "snowbird",
@@ -1845,7 +1955,9 @@
         },
         "terrainParks": false,
         "acres": 2500,
-        "acresSource": "Wikipedia (Snowbird, Utah)"
+        "acresSource": "Wikipedia (Snowbird, Utah)",
+        "cam_url": "https://www.snowbird.com/the-mountain/webcams/view-all-webcams/",
+        "cam_label": "Snowbird mountain cams →"
       },
       {
         "id": "snowriver",
@@ -1872,7 +1984,9 @@
         ],
         "terrainParks": true,
         "acres": 195,
-        "acresSource": "Wikipedia (Snowriver Mountain Resort)"
+        "acresSource": "Wikipedia (Snowriver Mountain Resort)",
+        "cam_url": "https://www.onthesnow.com/michigan/snowriver-mountain-resort/webcams",
+        "cam_label": "Cams for Snowriver Mountain Resort (via OnTheSnow) →"
       },
       {
         "id": "snowshoe",
@@ -1898,7 +2012,9 @@
           }
         ],
         "acres": 244,
-        "acresSource": "Wikipedia (Snowshoe Mountain)"
+        "acresSource": "Wikipedia (Snowshoe Mountain)",
+        "cam_url": "https://www.snowshoemtn.com/media-room/village-camera",
+        "cam_label": "Snowshoe mountain cams →"
       },
       {
         "id": "solitude",
@@ -1928,7 +2044,9 @@
           }
         ],
         "acres": 1200,
-        "acresSource": "Wikipedia (Solitude Mountain Resort)"
+        "acresSource": "Wikipedia (Solitude Mountain Resort)",
+        "cam_url": "https://www.solitudemountain.com/mountain-and-village/webcams",
+        "cam_label": "Solitude mountain cams →"
       },
       {
         "id": "steamboat",
@@ -1966,7 +2084,9 @@
         },
         "terrainParks": true,
         "acres": 3741,
-        "acresSource": "Wikipedia (Steamboat Ski Resort)"
+        "acresSource": "Wikipedia (Steamboat Ski Resort)",
+        "cam_url": "https://www.steamboat.com/the-mountain/live-cams",
+        "cam_label": "Steamboat mountain cams →"
       },
       {
         "id": "stevens-pass",
@@ -2004,7 +2124,9 @@
         },
         "terrainParks": true,
         "acres": 1125,
-        "acresSource": "Wikipedia (Stevens Pass Ski Area)"
+        "acresSource": "Wikipedia (Stevens Pass Ski Area)",
+        "cam_url": "https://www.stevenspass.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Stevens Pass mountain cams →"
       },
       {
         "id": "stowe",
@@ -2038,7 +2160,9 @@
         },
         "terrainParks": true,
         "acres": 485,
-        "acresSource": "Wikipedia (Stowe Mountain Resort)"
+        "acresSource": "Wikipedia (Stowe Mountain Resort)",
+        "cam_url": "https://www.stowe.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Stowe mountain cams →"
       },
       {
         "id": "stratton",
@@ -2064,7 +2188,9 @@
           }
         ],
         "acres": 625,
-        "acresSource": "Wikipedia (Stratton Mountain Resort)"
+        "acresSource": "Wikipedia (Stratton Mountain Resort)",
+        "cam_url": "https://www.stratton.com/the-mountain/webcams",
+        "cam_label": "Stratton mountain cams →"
       },
       {
         "id": "sugarbush",
@@ -2090,7 +2216,9 @@
           }
         ],
         "acres": 484,
-        "acresSource": "Wikipedia (Sugarbush Resort)"
+        "acresSource": "Wikipedia (Sugarbush Resort)",
+        "cam_url": "https://www.sugarbush.com/mountain/webcams",
+        "cam_label": "Sugarbush mountain cams →"
       },
       {
         "id": "sugarloaf",
@@ -2117,7 +2245,9 @@
         ],
         "terrainParks": true,
         "acres": 1360,
-        "acresSource": "Wikipedia (Sugarloaf (ski resort))"
+        "acresSource": "Wikipedia (Sugarloaf (ski resort))",
+        "cam_url": "https://www.sugarloaf.com/mountain-report",
+        "cam_label": "Sugarloaf cams (on the conditions page) →"
       },
       {
         "id": "sun-valley",
@@ -2154,7 +2284,9 @@
           "source": "Wikipedia (Bald Mountain (Idaho))"
         },
         "acres": 2054,
-        "acresSource": "Wikipedia (Bald Mountain (Idaho))"
+        "acresSource": "Wikipedia (Bald Mountain (Idaho))",
+        "cam_url": "https://www.sunvalley.com/the-mountain/web-cams",
+        "cam_label": "Sun Valley mountain cams →"
       },
       {
         "id": "sunday-river",
@@ -2187,7 +2319,9 @@
           "source": "Wikipedia (Sunday River (ski resort))"
         },
         "acres": 870,
-        "acresSource": "Wikipedia (Sunday River (ski resort))"
+        "acresSource": "Wikipedia (Sunday River (ski resort))",
+        "cam_url": "https://www.sundayriver.com/mountain-report",
+        "cam_label": "Sunday River cams (on the conditions page) →"
       },
       {
         "id": "taos",
@@ -2225,7 +2359,9 @@
         },
         "terrainParks": true,
         "acres": 1294,
-        "acresSource": "Wikipedia (Taos Ski Valley)"
+        "acresSource": "Wikipedia (Taos Ski Valley)",
+        "cam_url": "https://www.skitaos.com/weather",
+        "cam_label": "Taos Ski Valley cams (on the conditions page) →"
       },
       {
         "id": "telluride",
@@ -2263,7 +2399,9 @@
         },
         "terrainParks": true,
         "acres": 2000,
-        "acresSource": "Wikipedia (Telluride Ski Resort)"
+        "acresSource": "Wikipedia (Telluride Ski Resort)",
+        "cam_url": "https://tellurideskiresort.com/webcams/",
+        "cam_label": "Telluride mountain cams →"
       },
       {
         "id": "the-highlands",
@@ -2290,7 +2428,9 @@
         ],
         "terrainParks": true,
         "acres": 385,
-        "acresSource": "Wikipedia (The Highlands at Harbor Springs)"
+        "acresSource": "Wikipedia (The Highlands at Harbor Springs)",
+        "cam_url": "https://www.highlandsharborsprings.com/mountain-report",
+        "cam_label": "The Highlands cams (on the conditions page) →"
       },
       {
         "id": "summit-at-snoqualmie",
@@ -2327,7 +2467,9 @@
           "source": "Wikipedia (The Summit at Snoqualmie)"
         },
         "acres": 1914,
-        "acresSource": "Wikipedia (The Summit at Snoqualmie)"
+        "acresSource": "Wikipedia (The Summit at Snoqualmie)",
+        "cam_url": "https://www.summitatsnoqualmie.com/webcams",
+        "cam_label": "The Summit at Snoqualmie mountain cams →"
       },
       {
         "id": "vail",
@@ -2365,7 +2507,9 @@
         },
         "terrainParks": true,
         "acres": 5317,
-        "acresSource": "Wikipedia (Vail Ski Resort)"
+        "acresSource": "Wikipedia (Vail Ski Resort)",
+        "cam_url": "https://www.vail.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Vail mountain cams →"
       },
       {
         "id": "whitetail",
@@ -2399,7 +2543,9 @@
         },
         "terrainParks": true,
         "acres": 120,
-        "acresSource": "Wikipedia (Whitetail Ski Resort)"
+        "acresSource": "Wikipedia (Whitetail Ski Resort)",
+        "cam_url": "https://www.skiwhitetail.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Whitetail mountain cams →"
       },
       {
         "id": "wildcat",
@@ -2433,7 +2579,9 @@
         },
         "terrainParks": false,
         "acres": 225,
-        "acresSource": "Wikipedia (Wildcat Mountain Ski Area)"
+        "acresSource": "Wikipedia (Wildcat Mountain Ski Area)",
+        "cam_url": "https://www.skiwildcat.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Wildcat mountain cams →"
       },
       {
         "id": "wilmot",
@@ -2460,7 +2608,9 @@
         "snotelTodo": "Nearest SNOTEL is 1273 km away; using Open-Meteo's modelled snow depth.",
         "terrainParks": true,
         "acres": 120,
-        "acresSource": "Wikipedia (Wilmot Mountain)"
+        "acresSource": "Wikipedia (Wilmot Mountain)",
+        "cam_url": "https://www.wilmotmountain.com/the-mountain/mountain-conditions/mountain-cams.aspx",
+        "cam_label": "Wilmot mountain cams →"
       },
       {
         "id": "winter-park",
@@ -2498,7 +2648,9 @@
           "source": "Wikipedia (Winter Park Resort)"
         },
         "acres": 3081,
-        "acresSource": "Resort figures (approx.)"
+        "acresSource": "Resort figures (approx.)",
+        "cam_url": "https://www.winterparkresort.com/the-mountain/mountain-cams",
+        "cam_label": "Winter Park mountain cams →"
       }
     ]
   },
@@ -2739,7 +2891,12 @@
           "name": "Santa Monica Bay"
         },
         "coordSource": "Wikipedia",
-        "cam_url": "https://thesurfersview.com/live-cams/california/el-porto-beach-cam-and-surf-report/"
+        "cam_url": "https://thesurfersview.com/live-cams/california/el-porto-beach-cam-and-surf-report/",
+        "nwsZone": {
+          "id": "CAZ366",
+          "name": "Los Angeles County Beaches",
+          "office": "LOX"
+        }
       },
       {
         "id": "redondo",
@@ -2756,7 +2913,14 @@
           "id": "46221",
           "name": "Santa Monica Bay"
         },
-        "coordSource": "Wikipedia"
+        "coordSource": "Wikipedia",
+        "nwsZone": {
+          "id": "CAZ366",
+          "name": "Los Angeles County Beaches",
+          "office": "LOX"
+        },
+        "cam_url": "https://www.skylinewebcams.com/en/webcam/united-states/california/redondo-beach/redondo-beach.html",
+        "cam_label": "Redondo Beach cam (via SkylineWebcams) →"
       },
       {
         "id": "malibu",
@@ -2774,7 +2938,12 @@
           "name": "Topanga Nearshore"
         },
         "coordSource": "Wikipedia",
-        "cam_url": "https://webcamexpo.com/malibu-surf-cam/"
+        "cam_url": "https://webcamexpo.com/malibu-surf-cam/",
+        "nwsZone": {
+          "id": "CAZ362",
+          "name": "Malibu Coast",
+          "office": "LOX"
+        }
       },
       {
         "id": "manasquan",
@@ -2791,7 +2960,14 @@
           "id": "44091",
           "name": "Barnegat"
         },
-        "coordSource": "Wikipedia"
+        "coordSource": "Wikipedia",
+        "nwsZone": {
+          "id": "NJZ014",
+          "name": "Eastern Monmouth",
+          "office": "PHI"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Manasquan-Inlet/webcams/latest",
+        "cam_label": "Cams near Manasquan Inlet (via Surf-Forecast) →"
       },
       {
         "id": "trestles",
@@ -2813,7 +2989,12 @@
         "minLevel": "intermediate",
         "minLevelNote": "Crowded cobblestone point",
         "cam_url": "https://www.surf-forecast.com/breaks/Trestles_Lowers/webcams/latest",
-        "cam_label": "Watch the Trestles cams (via Surf-Forecast) →"
+        "cam_label": "Watch the Trestles cams (via Surf-Forecast) →",
+        "nwsZone": {
+          "id": "CAZ043",
+          "name": "San Diego County Coastal Areas",
+          "office": "SGX"
+        }
       },
       {
         "id": "oceanside",
@@ -2831,7 +3012,14 @@
           "id": "46224",
           "name": "Oceanside Offshore, CA",
           "distanceKm": 8
-        }
+        },
+        "nwsZone": {
+          "id": "CAZ043",
+          "name": "San Diego County Coastal Areas",
+          "office": "SGX"
+        },
+        "cam_url": "https://visitoceanside.org/live-surf/",
+        "cam_label": "Oceanside live beach cam (Visit Oceanside) →"
       },
       {
         "id": "swamis",
@@ -2851,7 +3039,14 @@
           "distanceKm": 4
         },
         "minLevel": "intermediate",
-        "minLevelNote": "Reef break, crowded"
+        "minLevelNote": "Reef break, crowded",
+        "nwsZone": {
+          "id": "CAZ043",
+          "name": "San Diego County Coastal Areas",
+          "office": "SGX"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Swamis/webcams/latest",
+        "cam_label": "Cams near Swami's (via Surf-Forecast) →"
       },
       {
         "id": "blacks",
@@ -2871,7 +3066,14 @@
           "distanceKm": 4
         },
         "minLevel": "intermediate",
-        "minLevelNote": "Powerful beach break, long cliff trail"
+        "minLevelNote": "Powerful beach break, long cliff trail",
+        "nwsZone": {
+          "id": "CAZ043",
+          "name": "San Diego County Coastal Areas",
+          "office": "SGX"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Blacks-Beach/webcams/latest",
+        "cam_label": "Cams near Black's Beach (via Surf-Forecast) →"
       },
       {
         "id": "pacific-beach",
@@ -2889,7 +3091,14 @@
           "id": "46254",
           "name": "SCRIPPS Nearshore, CA",
           "distanceKm": 8
-        }
+        },
+        "nwsZone": {
+          "id": "CAZ043",
+          "name": "San Diego County Coastal Areas",
+          "office": "SGX"
+        },
+        "cam_url": "https://hdontap.com/stream/186699/pacific-beach-live-surf-cam/about",
+        "cam_label": "Pacific Beach surf cam (via HDOnTap) →"
       },
       {
         "id": "huntington-beach",
@@ -2907,7 +3116,14 @@
           "id": "46253",
           "name": "San Pedro South, CA",
           "distanceKm": 19
-        }
+        },
+        "nwsZone": {
+          "id": "CAZ552",
+          "name": "Orange County Coastal",
+          "office": "SGX"
+        },
+        "cam_url": "https://www.surfcityusa.com/things-to-do/surfing/live-surf-cam/",
+        "cam_label": "Huntington Beach Pier cam (Surf City USA) →"
       },
       {
         "id": "newport-beach",
@@ -2925,7 +3141,14 @@
           "id": "46253",
           "name": "San Pedro South, CA",
           "distanceKm": 24
-        }
+        },
+        "nwsZone": {
+          "id": "CAZ552",
+          "name": "Orange County Coastal",
+          "office": "SGX"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Newportbeach/webcams/latest",
+        "cam_label": "Cams near Newport Beach (via Surf-Forecast) →"
       },
       {
         "id": "seal-beach",
@@ -2943,7 +3166,14 @@
           "id": "46256",
           "name": "Long Beach Channel, CA",
           "distanceKm": 10
-        }
+        },
+        "nwsZone": {
+          "id": "CAZ552",
+          "name": "Orange County Coastal",
+          "office": "SGX"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Seal-Beach-Pier/webcams/latest",
+        "cam_label": "Cams near Seal Beach (via Surf-Forecast) →"
       },
       {
         "id": "zuma",
@@ -2961,7 +3191,14 @@
           "id": "46268",
           "name": "Topanga Nearshore, CA",
           "distanceKm": 23
-        }
+        },
+        "nwsZone": {
+          "id": "CAZ362",
+          "name": "Malibu Coast",
+          "office": "LOX"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Zuma-Beach/webcams/latest",
+        "cam_label": "Cams near Zuma Beach (via Surf-Forecast) →"
       },
       {
         "id": "c-street",
@@ -2979,7 +3216,14 @@
           "id": "46053",
           "name": "EAST SANTA BARBARA  - 12NM Southwest of Santa Barbara, CA",
           "distanceKm": 49
-        }
+        },
+        "nwsZone": {
+          "id": "CAZ354",
+          "name": "Ventura County Beaches",
+          "office": "LOX"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Ventura-Point-California-Street/webcams/latest",
+        "cam_label": "Cams near C Street (via Surf-Forecast) →"
       },
       {
         "id": "rincon",
@@ -2999,7 +3243,14 @@
           "distanceKm": 36
         },
         "minLevel": "intermediate",
-        "minLevelNote": "Crowded cobblestone point"
+        "minLevelNote": "Crowded cobblestone point",
+        "nwsZone": {
+          "id": "CAZ354",
+          "name": "Ventura County Beaches",
+          "office": "LOX"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Rincon-3/webcams/latest",
+        "cam_label": "Cams near Rincon (via Surf-Forecast) →"
       },
       {
         "id": "pismo-beach",
@@ -3017,7 +3268,14 @@
           "id": "46286",
           "name": "Avila Beach Nearshore, CA",
           "distanceKm": 9
-        }
+        },
+        "nwsZone": {
+          "id": "CAZ340",
+          "name": "San Luis Obispo County Beaches",
+          "office": "LOX"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Pismo-Beach-Pier/webcams/latest",
+        "cam_label": "Cams near Pismo Beach (via Surf-Forecast) →"
       },
       {
         "id": "morro-bay",
@@ -3035,7 +3293,14 @@
           "id": "46215",
           "name": "Diablo Canyon, CA",
           "distanceKm": 19
-        }
+        },
+        "nwsZone": {
+          "id": "CAZ340",
+          "name": "San Luis Obispo County Beaches",
+          "office": "LOX"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Morro-Bay/webcams/latest",
+        "cam_label": "Cams near Morro Bay (via Surf-Forecast) →"
       },
       {
         "id": "steamer-lane",
@@ -3055,7 +3320,14 @@
           "distanceKm": 22
         },
         "minLevel": "intermediate",
-        "minLevelNote": "Rocky point, crowded"
+        "minLevelNote": "Rocky point, crowded",
+        "nwsZone": {
+          "id": "CAZ529",
+          "name": "Northern Monterey Bay",
+          "office": "MTR"
+        },
+        "cam_url": "https://www.santacruzca.gov/Services/Public-and-Environmental-Safety/Surf-Cam-Tides-Weather",
+        "cam_label": "Santa Cruz city surf cam →"
       },
       {
         "id": "pleasure-point",
@@ -3073,7 +3345,14 @@
           "id": "46236",
           "name": "Monterey Canyon Outer, CA",
           "distanceKm": 23
-        }
+        },
+        "nwsZone": {
+          "id": "CAZ529",
+          "name": "Northern Monterey Bay",
+          "office": "MTR"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Pleasure-Point-First-Peak/webcams/latest",
+        "cam_label": "Cams near Pleasure Point (via Surf-Forecast) →"
       },
       {
         "id": "linda-mar",
@@ -3091,7 +3370,14 @@
           "id": "46237",
           "name": "San Francisco Bar, CA",
           "distanceKm": 24
-        }
+        },
+        "nwsZone": {
+          "id": "CAZ509",
+          "name": "San Francisco Peninsula Coast",
+          "office": "MTR"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Linda-Mar-1/webcams/latest",
+        "cam_label": "Cams near Linda Mar (via Surf-Forecast) →"
       },
       {
         "id": "ocean-beach-sf",
@@ -3111,7 +3397,14 @@
           "distanceKm": 11
         },
         "minLevel": "advanced",
-        "minLevelNote": "Cold water, strong rip currents, heavy beach break"
+        "minLevelNote": "Cold water, strong rip currents, heavy beach break",
+        "nwsZone": {
+          "id": "CAZ006",
+          "name": "San Francisco",
+          "office": "MTR"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Ocean-Beach/webcams/latest",
+        "cam_label": "Cams near Ocean Beach (via Surf-Forecast) →"
       },
       {
         "id": "short-sands",
@@ -3129,7 +3422,14 @@
           "id": "46278",
           "name": "Tillamook Bay South Jetty, OR",
           "distanceKm": 23
-        }
+        },
+        "nwsZone": {
+          "id": "ORZ102",
+          "name": "Tillamook County Coast",
+          "office": "PQR"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Oswald-West-State-Park/webcams/latest",
+        "cam_label": "Cams near Short Sands (via Surf-Forecast) →"
       },
       {
         "id": "seaside",
@@ -3148,7 +3448,14 @@
           "name": "Clatsop Spit, OR",
           "distanceKm": 30
         },
-        "facingNote": "Hand-set: Seaside faces west (coastline method gave 338°, misled by the estuary)"
+        "facingNote": "Hand-set: Seaside faces west (coastline method gave 338°, misled by the estuary)",
+        "nwsZone": {
+          "id": "ORZ101",
+          "name": "Clatsop County Coast",
+          "office": "PQR"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Seaside-Cove/webcams/latest",
+        "cam_label": "Cams near Seaside (via Surf-Forecast) →"
       },
       {
         "id": "otter-rock",
@@ -3166,7 +3473,14 @@
           "id": "46097",
           "name": "OOI Newport Shelf",
           "distanceKm": 23
-        }
+        },
+        "nwsZone": {
+          "id": "ORZ103",
+          "name": "Central Coast of Oregon",
+          "office": "PQR"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Otter-Rock/webcams/latest",
+        "cam_label": "Cams near Otter Rock (via Surf-Forecast) →"
       },
       {
         "id": "westport",
@@ -3184,7 +3498,14 @@
           "id": "46211",
           "name": "Grays Harbor, WA",
           "distanceKm": 11
-        }
+        },
+        "nwsZone": {
+          "id": "WAZ331",
+          "name": "Grays Harbor County Coast",
+          "office": "SEW"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Westport_The-Groins/webcams/latest",
+        "cam_label": "Cams near Westport (via Surf-Forecast) →"
       },
       {
         "id": "pipeline",
@@ -3204,7 +3525,14 @@
           "distanceKm": 7
         },
         "minLevel": "advanced",
-        "minLevelNote": "Shallow, heavy reef break"
+        "minLevelNote": "Shallow, heavy reef break",
+        "nwsZone": {
+          "id": "HIZ007",
+          "name": "Oahu North Shore",
+          "office": "HFO"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Pipeline_1/webcams/latest",
+        "cam_label": "Cams near Pipeline (via Surf-Forecast) →"
       },
       {
         "id": "sunset-beach-hi",
@@ -3224,7 +3552,14 @@
           "distanceKm": 7
         },
         "minLevel": "advanced",
-        "minLevelNote": "Powerful North Shore waves and currents"
+        "minLevelNote": "Powerful North Shore waves and currents",
+        "nwsZone": {
+          "id": "HIZ007",
+          "name": "Oahu North Shore",
+          "office": "HFO"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Sunset_1/webcams/latest",
+        "cam_label": "Cams near Sunset Beach (via Surf-Forecast) →"
       },
       {
         "id": "waikiki",
@@ -3242,7 +3577,14 @@
           "id": "51211",
           "name": "Pearl Harbor Entrance, HI",
           "distanceKm": 14
-        }
+        },
+        "nwsZone": {
+          "id": "HIZ033",
+          "name": "Honolulu Metro",
+          "office": "HFO"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Queens_1/webcams/latest",
+        "cam_label": "Cams near Waikiki (via Surf-Forecast) →"
       },
       {
         "id": "hookipa",
@@ -3258,7 +3600,14 @@
         "tideStation": "1615680",
         "buoy": null,
         "minLevel": "advanced",
-        "minLevelNote": "Reef break shared with windsurfers"
+        "minLevelNote": "Reef break shared with windsurfers",
+        "nwsZone": {
+          "id": "HIZ047",
+          "name": "Windward Haleakala",
+          "office": "HFO"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Hookipa/webcams/latest",
+        "cam_label": "Cams near Ho'okipa (via Surf-Forecast) →"
       },
       {
         "id": "hanalei",
@@ -3275,7 +3624,14 @@
         "buoy": null,
         "facingNote": "Hand-set: Hanalei Bay opens to the north (coastline method gave 277°)",
         "minLevel": "intermediate",
-        "minLevelNote": "Big outer reef"
+        "minLevelNote": "Big outer reef",
+        "nwsZone": {
+          "id": "HIZ029",
+          "name": "Kauai North",
+          "office": "HFO"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Hanalei-Bay/webcams/latest",
+        "cam_label": "Cams near Hanalei Bay (via Surf-Forecast) →"
       },
       {
         "id": "south-padre",
@@ -3289,7 +3645,14 @@
         "coordSource": "OpenStreetMap (Isla Blanca Park)",
         "beachFacingDeg": 71,
         "tideStation": "8779750",
-        "buoy": null
+        "buoy": null,
+        "nwsZone": {
+          "id": "TXZ455",
+          "name": "Cameron Island",
+          "office": "BRO"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/South-Padre-Island/webcams/latest",
+        "cam_label": "Cams near South Padre Island (via Surf-Forecast) →"
       },
       {
         "id": "galveston",
@@ -3307,7 +3670,14 @@
           "id": "42035",
           "name": "GALVESTON,TX -  22 NM East of Galveston, TX",
           "distanceKm": 37
-        }
+        },
+        "nwsZone": {
+          "id": "TXZ438",
+          "name": "Galveston Island",
+          "office": "HGX"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Galveston/webcams/latest",
+        "cam_label": "Cams near Galveston (via Surf-Forecast) →"
       },
       {
         "id": "pensacola-beach",
@@ -3325,7 +3695,14 @@
           "id": "42012",
           "name": "ORANGE BEACH - 44 NM SE of Mobile, AL",
           "distanceKm": 49
-        }
+        },
+        "nwsZone": {
+          "id": "FLZ202",
+          "name": "Escambia Coastal",
+          "office": "MOB"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Pensacola-Beach/webcams/latest",
+        "cam_label": "Cams near Pensacola Beach (via Surf-Forecast) →"
       },
       {
         "id": "sebastian-inlet",
@@ -3345,7 +3722,14 @@
           "distanceKm": 40
         },
         "minLevel": "intermediate",
-        "minLevelNote": "Jetty wedge, crowded"
+        "minLevelNote": "Jetty wedge, crowded",
+        "nwsZone": {
+          "id": "FLZ154",
+          "name": "Coastal Indian River",
+          "office": "MLB"
+        },
+        "cam_url": "https://floridastateparks.org/learn/webcam-watch-jetty-and-surf",
+        "cam_label": "Sebastian Inlet jetty cam (Florida State Parks) →"
       },
       {
         "id": "cocoa-beach",
@@ -3363,7 +3747,14 @@
           "id": "41113",
           "name": "Cape Canaveral Nearshore, FL",
           "distanceKm": 8
-        }
+        },
+        "nwsZone": {
+          "id": "FLZ447",
+          "name": "Northern Brevard Barrier Islands",
+          "office": "MLB"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Cocoa-Beach-Pier/webcams/latest",
+        "cam_label": "Cams near Cocoa Beach (via Surf-Forecast) →"
       },
       {
         "id": "new-smyrna",
@@ -3381,7 +3772,14 @@
           "id": "41070",
           "name": "Ponce de Leon Inlet Waves (PNCWAVE)",
           "distanceKm": 27
-        }
+        },
+        "nwsZone": {
+          "id": "FLZ141",
+          "name": "Coastal Volusia",
+          "office": "MLB"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/New-Smyrna-Inlet/webcams/latest",
+        "cam_label": "Cams near New Smyrna Beach (via Surf-Forecast) →"
       },
       {
         "id": "jacksonville-beach",
@@ -3399,7 +3797,14 @@
           "id": "41117",
           "name": "St. Augustine, FL",
           "distanceKm": 44
-        }
+        },
+        "nwsZone": {
+          "id": "FLZ125",
+          "name": "Coastal Duval",
+          "office": "JAX"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Jax-Beach-Pier/webcams/latest",
+        "cam_label": "Cams near Jacksonville Beach (via Surf-Forecast) →"
       },
       {
         "id": "folly-beach",
@@ -3417,7 +3822,14 @@
           "id": "41076",
           "name": "CHR60WAVE",
           "distanceKm": 29
-        }
+        },
+        "nwsZone": {
+          "id": "SCZ150",
+          "name": "Charleston",
+          "office": "CHS"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Folly-Beach-Pier/webcams/latest",
+        "cam_label": "Cams near Folly Beach (via Surf-Forecast) →"
       },
       {
         "id": "wrightsville-beach",
@@ -3435,7 +3847,14 @@
           "id": "41110",
           "name": "Masonboro Inlet, ILM2, NC",
           "distanceKm": 10
-        }
+        },
+        "nwsZone": {
+          "id": "NCZ108",
+          "name": "Coastal New Hanover",
+          "office": "ILM"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Wrightsville-Beach/webcams/latest",
+        "cam_label": "Cams near Wrightsville Beach (via Surf-Forecast) →"
       },
       {
         "id": "cape-hatteras",
@@ -3453,7 +3872,14 @@
           "id": "41120",
           "name": "Cape Hatteras East, NC",
           "distanceKm": 22
-        }
+        },
+        "nwsZone": {
+          "id": "NCZ205",
+          "name": "Hatteras Island",
+          "office": "MHX"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Hatteras-Light-House/webcams/latest",
+        "cam_label": "Cams near Cape Hatteras (via Surf-Forecast) →"
       },
       {
         "id": "virginia-beach",
@@ -3471,7 +3897,14 @@
           "id": "44099",
           "name": "Cape Henry, VA",
           "distanceKm": 24
-        }
+        },
+        "nwsZone": {
+          "id": "VAZ098",
+          "name": "Virginia Beach",
+          "office": "AKQ"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Virginia-Beach/webcams/latest",
+        "cam_label": "Cams near Virginia Beach (via Surf-Forecast) →"
       },
       {
         "id": "ocean-city-md",
@@ -3490,7 +3923,14 @@
           "name": "Bethany Beach, DE",
           "distanceKm": 24
         },
-        "facingNote": "Hand-set: Ocean City faces east (coastline method gave 146°, misled by the inlet)"
+        "facingNote": "Hand-set: Ocean City faces east (coastline method gave 146°, misled by the inlet)",
+        "nwsZone": {
+          "id": "MDZ025",
+          "name": "Maryland Beaches",
+          "office": "AKQ"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Ocean-City/webcams/latest",
+        "cam_label": "Cams near Ocean City (via Surf-Forecast) →"
       },
       {
         "id": "belmar",
@@ -3508,7 +3948,14 @@
           "id": "44065",
           "name": "New York Harbor Entrance - 15 NM SE of Breezy Point , NY",
           "distanceKm": 34
-        }
+        },
+        "nwsZone": {
+          "id": "NJZ014",
+          "name": "Eastern Monmouth",
+          "office": "PHI"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Belmar/webcams/latest",
+        "cam_label": "Cams near Belmar (via Surf-Forecast) →"
       },
       {
         "id": "asbury-park",
@@ -3526,7 +3973,14 @@
           "id": "44065",
           "name": "New York Harbor Entrance - 15 NM SE of Breezy Point , NY",
           "distanceKm": 30
-        }
+        },
+        "nwsZone": {
+          "id": "NJZ014",
+          "name": "Eastern Monmouth",
+          "office": "PHI"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Asbury-Park/webcams/latest",
+        "cam_label": "Cams near Asbury Park (via Surf-Forecast) →"
       },
       {
         "id": "long-beach-island",
@@ -3544,7 +3998,14 @@
           "id": "44091",
           "name": "Barnegat, NJ",
           "distanceKm": 37
-        }
+        },
+        "nwsZone": {
+          "id": "NJZ026",
+          "name": "Coastal Ocean",
+          "office": "PHI"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Lbi-Long-Beach-Island/webcams/latest",
+        "cam_label": "Cams near Long Beach Island (via Surf-Forecast) →"
       },
       {
         "id": "long-beach-ny",
@@ -3562,7 +4023,14 @@
           "id": "44065",
           "name": "New York Harbor Entrance - 15 NM SE of Breezy Point , NY",
           "distanceKm": 24
-        }
+        },
+        "nwsZone": {
+          "id": "NYZ179",
+          "name": "Southern Nassau",
+          "office": "OKX"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Long-Beach_4/webcams/latest",
+        "cam_label": "Cams near Long Beach (via Surf-Forecast) →"
       },
       {
         "id": "rockaway",
@@ -3580,7 +4048,14 @@
           "id": "44065",
           "name": "New York Harbor Entrance - 15 NM SE of Breezy Point , NY",
           "distanceKm": 26
-        }
+        },
+        "nwsZone": {
+          "id": "NYZ178",
+          "name": "Southern Queens",
+          "office": "OKX"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Rockaway_1/webcams/latest",
+        "cam_label": "Cams near Rockaway Beach (via Surf-Forecast) →"
       },
       {
         "id": "montauk",
@@ -3598,7 +4073,14 @@
           "id": "44097",
           "name": "Block Island, RI",
           "distanceKm": 67
-        }
+        },
+        "nwsZone": {
+          "id": "NYZ081",
+          "name": "Southeast Suffolk",
+          "office": "OKX"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Ditch-Plains/webcams/latest",
+        "cam_label": "Cams near Ditch Plains (via Surf-Forecast) →"
       },
       {
         "id": "narragansett",
@@ -3616,7 +4098,14 @@
           "id": "44085",
           "name": "Buzzards Bay, MA",
           "distanceKm": 36
-        }
+        },
+        "nwsZone": {
+          "id": "RIZ006",
+          "name": "Washington",
+          "office": "BOX"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Narragansett-Town-Beach/webcams/latest",
+        "cam_label": "Cams near Narragansett (via Surf-Forecast) →"
       },
       {
         "id": "nauset",
@@ -3634,7 +4123,14 @@
           "id": "44090",
           "name": "Cape Cod Bay, MA",
           "distanceKm": 31
-        }
+        },
+        "nwsZone": {
+          "id": "MAZ022",
+          "name": "Barnstable",
+          "office": "BOX"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Nauset-Beach/webcams/latest",
+        "cam_label": "Cams near Nauset (via Surf-Forecast) →"
       },
       {
         "id": "hampton-beach",
@@ -3652,7 +4148,14 @@
           "id": "44030",
           "name": "Buoy B01 - Western Maine Shelf",
           "distanceKm": 43
-        }
+        },
+        "nwsZone": {
+          "id": "NHZ014",
+          "name": "Coastal Rockingham",
+          "office": "GYX"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Hampton-Beach/webcams/latest",
+        "cam_label": "Cams near Hampton Beach (via Surf-Forecast) →"
       },
       {
         "id": "higgins-beach",
@@ -3670,7 +4173,14 @@
           "id": "44007",
           "name": "PORTLAND - 12 NM Southeast of Portland,ME",
           "distanceKm": 11
-        }
+        },
+        "nwsZone": {
+          "id": "MEZ024",
+          "name": "Coastal Cumberland",
+          "office": "GYX"
+        },
+        "cam_url": "https://www.surf-forecast.com/breaks/Higgins-Beach/webcams/latest",
+        "cam_label": "Cams near Higgins Beach (via Surf-Forecast) →"
       }
     ]
   }

@@ -105,8 +105,8 @@ export async function surfWind(spot, sessionHour) {
   const params = new URLSearchParams({
     latitude: spot.lat,
     longitude: spot.lon,
-    hourly: 'wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m',
-    daily: 'uv_index_max,temperature_2m_max',
+    hourly: 'wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m,cloud_cover,relative_humidity_2m',
+    daily: 'uv_index_max,temperature_2m_max,temperature_2m_min',
     forecast_days: 7, // today + 6 more, for "look ahead" lists and alerts
     wind_speed_unit: 'mph',
     temperature_unit: 'fahrenheit',
@@ -122,6 +122,9 @@ export async function surfWind(spot, sessionHour) {
     directionDeg: j.hourly.wind_direction_10m[i],
     airTempF: Math.round(j.hourly.temperature_2m[i]), // at the session hour
     airHighF: Math.round(j.daily.temperature_2m_max[0]),
+    airLowF: Math.round(j.daily.temperature_2m_min[0]),
+    skyCoverPct: Math.round(j.hourly.cloud_cover[i]), // at the session hour
+    humidityPct: Math.round(j.hourly.relative_humidity_2m[i]),
     uvIndexMax: round1(j.daily.uv_index_max[0]), // today's peak (around midday)
     // Every hour of TODAY: t = local time, mph = speed, gust, deg = direction wind comes from
     hourly: j.hourly.time
@@ -140,6 +143,9 @@ export async function surfWind(spot, sessionHour) {
           gust: Math.round(j.hourly.wind_gusts_10m[k]),
           deg: j.hourly.wind_direction_10m[k],
           airHigh: di === -1 ? null : Math.round(j.daily.temperature_2m_max[di]),
+          airLow: di === -1 ? null : Math.round(j.daily.temperature_2m_min[di]),
+          skyCoverPct: Math.round(j.hourly.cloud_cover[k]),
+          humidityPct: Math.round(j.hourly.relative_humidity_2m[k]),
         };
       }),
     // Daylight hours (5 AM-6 PM) of every day, for the "cleanest window" worked out in
