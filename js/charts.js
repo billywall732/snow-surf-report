@@ -22,8 +22,10 @@ function niceTicks(min, max, count = 4) {
   const pow = 10 ** Math.floor(Math.log10(raw));
   const step = [1, 2, 5, 10].map((m) => m * pow).find((s) => s >= raw);
   const ticks = [];
-  for (let v = Math.floor(min / step) * step; v <= max + step * 0.001; v += step) {
+  // Keep adding ticks until the top one covers max (else the tallest value draws above the chart)
+  for (let v = Math.floor(min / step) * step; ; v += step) {
     ticks.push(Math.round(v * 100) / 100);
+    if (v >= max - step * 0.001) break;
   }
   return ticks;
 }
@@ -160,6 +162,71 @@ export function timeChart(container, opts) {
   });
 
   container.append(root, tip);
+}
+
+/**
+ * One bar per day, with an optional line or high/low band on a second (right) axis.
+ * opts = {
+ *   title:  text description for screen readers
+ *   days:   [{ label, bar, barClass, barLabel, line, lo, hi, under: 'off'|'cross'|'on'|null, deg, tip }]
+ *           under + deg draw a wind arrow below the bar (pointing where the wind blows)
+ *   barUnit, rightUnit, rightMin (e.g. 0 for wind), height (default 180)
+ * }
+ * Hover or tap a bar for its tip (an SVG <title>). Pair it with a data table.
+ */
+export function dayChart(container, opts) {
+  container.replaceChildren();
+  const width = Math.max(260, Number(container.dataset.width) || container.clientWidth);
+  const height = opts.height ?? 180;
+  const days = opts.days;
+  const right = days.flatMap((d) => [d.line, d.lo, d.hi]).filter((v) => v != null);
+  const arrows = days.some((d) => d.under);
+  const m = { top: 20, right: right.length ? 34 : 8, bottom: arrows ? 44 : 24, left: 30 };
+  const plotH = height - m.top - m.bottom;
+  const colW = (width - m.left - m.right) / days.length;
+  const cx = (i) => m.left + colW * (i + 0.5);
+
+  const bTicks = niceTicks(0, Math.max(opts.barMinSpan ?? 1, ...days.map((d) => d.bar ?? 0)), 3);
+  const by = (v) => m.top + (1 - v / bTicks.at(-1)) * plotH;
+  const rTicks = right.length ? niceTicks(Math.min(opts.rightMin ?? Infinity, ...right), Math.max(...right), 3) : [];
+  const ry = (v) => m.top + (1 - (v - rTicks[0]) / (rTicks.at(-1) - rTicks[0] || 1)) * plotH;
+
+  const root = svg('svg', { width, height, viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': opts.title, class: 'chart day-chart' });
+  for (const t of bTicks) {
+    root.append(svg('line', { x1: m.left, x2: width - m.right, y1: by(t), y2: by(t), class: t ? 'grid' : 'axis' }));
+    root.append(svg('text', { x: m.left - 6, y: by(t) + 4, 'text-anchor': 'end', class: 'tick' }, `${t}${opts.barUnit ?? ''}`));
+  }
+  for (const t of rTicks) root.append(svg('text', { x: width - m.right + 6, y: ry(t) + 4, class: 'tick tick-right' }, `${t}${opts.rightUnit ?? ''}`));
+
+  // High/low band behind the bars (e.g. temperature)
+  const band = days.map((d, i) => (d.lo != null && d.hi != null ? [cx(i), ry(d.hi), ry(d.lo)] : null)).filter(Boolean);
+  if (band.length > 1) {
+    root.append(svg('path', { class: 'band', d: `M${band.map(([x, hi]) => `${x},${hi}`).join('L')}L${band.reverse().map(([x, , lo]) => `${x},${lo}`).join('L')}Z` }));
+  }
+
+  days.forEach((d, i) => {
+    const bw = Math.min(30, colW * 0.6);
+    if (d.bar != null) {
+      const y = by(d.bar);
+      const rect = svg('rect', { x: cx(i) - bw / 2, y: Math.min(y, by(0) - 2), width: bw, height: Math.max(2, by(0) - y), rx: 4, class: `bar ${d.barClass ?? ''}` });
+      if (d.tip) rect.append(svg('title', {}, d.tip));
+      root.append(rect);
+      if (d.barLabel) root.append(svg('text', { x: cx(i), y: Math.min(y, by(0) - 2) - 5, 'text-anchor': 'middle', class: 'bar-label' }, d.barLabel));
+    }
+    if (d.under) {
+      // An arrow pointing where the wind blows (it comes FROM d.deg)
+      const g = svg('g', { class: `wind-arrow rel-${d.under}`, transform: `translate(${cx(i)},${height - m.bottom + 13}) rotate(${(d.deg ?? 0) + 180})` });
+      g.append(svg('path', { d: 'M0,7V-6M-4,-2L0,-6L4,-2' }));
+      root.append(g);
+    }
+    root.append(svg('text', { x: cx(i), y: height - 5, 'text-anchor': 'middle', class: `tick${i === 0 ? ' tick-today' : ''}` }, d.label));
+  });
+
+  const line = days.map((d, i) => (d.line != null ? [cx(i), ry(d.line)] : null)).filter(Boolean);
+  if (line.length > 1) root.append(svg('polyline', { class: 'line2', points: line.map((p) => p.join(',')).join(' ') }));
+  for (const [x, y] of line) root.append(svg('circle', { cx: x, cy: y, r: 3, class: 'line2-dot' }));
+
+  container.append(root);
 }
 
 // The 5-segment rating bar (red -> green). The number is always printed next
