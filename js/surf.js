@@ -118,7 +118,7 @@ function waveWeek(s) {
   };
 }
 
-function surfTiles(s) {
+function surfTiles(s, { detail = false } = {}) {
   const w = ok(s.waves) ? s.waves.data : null;
   const wind = ok(s.wind) ? s.wind.data : null;
   const g = gear(s);
@@ -128,6 +128,7 @@ function surfTiles(s) {
   const second = tide && [tide.high, tide.low].find((e) => e && e !== first);
   const win = wind?.days?.[0]?.window;
   const uvTip = g.uv != null ? uvAdvice(g.uv) : null;
+  const rip = ok(s.rip) ? s.rip.data.risk : null;
   return [
     { k: 'Waves', icon: ico('wave'), c: 'var(--water)', v: w ? `${w.heightFt} ft` : '—', s: w ? `@ ${num(period(s), ' s')}` : 'No data' },
     { k: 'Swell', icon: arrow(w?.directionDeg), c: 'var(--water)', v: w ? compass(w.directionDeg) : '—', s: w ? `from ${w.directionDeg}°` : '' },
@@ -139,6 +140,8 @@ function surfTiles(s) {
       ? { k: first.type === 'H' ? 'High tide' : 'Low tide', icon: ico('tide'), c: 'var(--water)', v: formatTime(first.t, st.timezone), s: second ? `${second.type === 'H' ? 'High' : 'Low'} ${formatTime(second.t, st.timezone)}` : `${first.ft.toFixed(1)} ft` }
       : { k: 'Tide', icon: ico('tide'), c: 'var(--water)', v: '—', s: 'No station' },
     { k: 'Best', icon: ico('clock'), c: 'var(--go)', v: win?.from != null ? `${hour12(win.from)}–${hour12(win.to)}` : '—', s: win?.from != null ? 'Cleanest wind' : 'No clean window', tone: win?.from != null ? 'good' : '' },
+    // Rip current risk from the NWS surf zone forecast; only in the detail view, and only where the NWS gives one
+    detail && rip ? { k: 'Rip current', icon: ico('flag'), c: rip === 'Low' ? 'var(--go)' : 'var(--look)', v: rip, s: 'NWS risk today', tone: rip === 'Low' ? '' : 'warn' } : null,
   ];
 }
 
@@ -332,6 +335,8 @@ function detailBody(s) {
     t?.modelled ? h('p', { class: 'fine' }, '* Water temperature is modelled; no buoy reading.') : null,
     h('dl', { class: 'facts' },
       h('dt', {}, 'Wind'), h('dd', {}, windText(s)),
+      // A rule of thumb (light wind, warm air), so only ever "likely"
+      ok(s.wind) && s.wind.data.bugs === 'likely' ? [h('dt', {}, 'Bugs'), h('dd', {}, 'Kelp flies likely: light wind and warm air')] : null,
       h('dt', {}, 'Buoy'), h('dd', {}, buoyText(s))),
     forYou(s),
     gearSection(s),
