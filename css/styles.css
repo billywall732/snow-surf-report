@@ -2215,3 +2215,11 @@ dialog.detail .close-button svg.i { width: 20px; height: 20px; }
 }
 .ctile .tv { color: var(--ink); }
 @media (max-width: 420px) { .prow { gap: 10px; } .prow .meta-icons { gap: 10px; } .prow .meta-icons span:nth-child(3) { display: none; } }
+
+/* Detail sheet: live cam link, and 9 tiles as 3 x 3 */
+.cam-row { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; }
+.cam-row:hover { background: color-mix(in srgb, var(--accent) 10%, var(--surface-2)); }
+.cam-row > svg.i:first-child { color: var(--accent-ink); }
+.cam-row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cam-row > svg.i:last-child { width: 16px; height: 16px; color: var(--muted); }
+.ctiles:has(> :nth-child(9):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
