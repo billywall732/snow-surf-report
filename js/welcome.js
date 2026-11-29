@@ -13,7 +13,7 @@ import { CITIES } from './cities.js';
 import { RIDE_TYPES, SKI_LEVELS, SKI_WANTS, TRAVEL_MILES } from './recommend.js';
 import { boards, levels, loadProfile, saveProfile } from './skill.js';
 import { goToPage, loadRider, locateHome, saveRider, WATER_TEMPS } from './rider.js';
-import { alertSettings, updateAlertSettings } from './alerts.js';
+import { alertSettings, homeScreenSteps, iosBrowser, updateAlertSettings } from './alerts.js';
 import { account, isConfigured, onAccountChange, signIn } from './account.js';
 
 const KEY = 'ssr-welcome'; // 'done' or 'skipped'
@@ -335,9 +335,7 @@ function notifyStep() {
       h('section', { class: 'walk-card' },
         h('h3', {}, h('span', { 'aria-hidden': 'true' }, '📱 '), 'Notifications on this device'),
         h('p', {}, 'A notification when something new matches your alerts each time you open the app. No sign-in needed.'),
-        canDevice ? deviceButton : h('p', { class: 'fine warn' }, /iPhone|iPad/.test(navigator.userAgent)
-          ? 'On iPhone, notifications work in the Home Screen app: tap Share → Add to Home Screen, open it from there, then turn them on.'
-          : 'This browser can’t show notifications.')),
+        iosBrowser() ? homeScreenSteps() : canDevice ? deviceButton : h('p', { class: 'fine warn' }, 'This browser can’t show notifications.')),
       h('section', { class: 'walk-card' },
         h('h3', {}, h('span', { 'aria-hidden': 'true' }, '✉️ '), 'Email alerts'),
         isConfigured

@@ -13,6 +13,7 @@
 //     send it to another address once you confirm it.
 // Without signing in, settings are saved in this browser only.
 import { h } from './ui.js';
+import { ico } from './icons.js';
 import { computeAlerts, DEFAULT_SETTINGS, LOOK_AHEAD, snowComing, snowWaiting, SURF_RATINGS, watching } from './alert-rules.js';
 import { snowAlert, surfAlert } from './email-templates.js';
 import { hasProfile, loadProfile, onProfileChange, profileText, saveProfile } from './skill.js';
@@ -137,6 +138,32 @@ function updateBadge() {
 // ---------- Device notifications ----------
 
 const canNotify = () => 'Notification' in window;
+
+// iPhone or iPad in Safari (or another iOS browser), not the Home Screen app. Notifications
+// only exist in the Home Screen app there. (iPadOS Safari says "Macintosh"; touch gives it away.)
+export const iosBrowser = () => (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+  && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches;
+
+// What to do instead of a switch that can't work: add the site to the Home Screen
+export function homeScreenSteps() {
+  return h('div', { class: 'a2hs' },
+    h('p', { class: 'channel-note' }, 'On iPhone, notifications only work in the Home Screen app. To turn them on:'),
+    h('ol', { class: 'a2hs-steps' },
+      h('li', {}, 'Tap ', h('span', { class: 'a2hs-ico' }, ico('share')), ' ', h('b', {}, 'Share'), ' in Safari’s toolbar.'),
+      h('li', {}, 'Scroll down, tap ', h('b', {}, 'Add to Home Screen'), ', then ', h('b', {}, 'Add'), '.'),
+      h('li', {}, 'Open ', h('b', {}, 'Snow & Surf'), ' from your Home Screen.'),
+      h('li', {}, 'Go to Notifications there and turn on ', h('b', {}, 'Notify me on this device'), '.')));
+}
+
+// After a tap on the device switch: redraw, then make the result line impossible to miss
+// (it can read the same as before the tap, e.g. when the switch snaps back off).
+function refreshDevice() {
+  refresh();
+  const note = document.getElementById('alerts-device-status');
+  if (!note) return;
+  note.classList.add('flash');
+  note.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
 
 // The helper script (js/sw.js) that some browsers need to show notifications.
 // Registered only once you've turned device notifications on.
@@ -445,14 +472,14 @@ function render() {
     if (!on) {
       saveSettings({ ...loadSettings(), deviceOn: false });
       deviceMsg = 'Off. You won’t get notifications on this device.';
-      refresh();
+      refreshDevice();
       if (canPush()) withTimeout(setPush(false), 8000); // stop morning notifications too
       return;
     }
     if (!canNotify()) {
       deviceWarn = true;
       deviceMsg = unsupportedText();
-      refresh();
+      refreshDevice();
       return;
     }
     // Ask first, straight from the tap (browsers only show the prompt then)
@@ -464,7 +491,7 @@ function render() {
       deviceMsg = permission === 'denied'
         ? 'Notifications are blocked for this site. To allow them, click the icon at the left of the address bar, set Notifications to Allow, then turn this on again.'
         : 'Your browser didn’t show the permission prompt, or it was closed. Try again; if nothing appears, allow notifications for this site in your browser’s settings (the icon at the left of the address bar).';
-      refresh();
+      refreshDevice();
       return;
     }
     // Morning notifications when the app is closed (signed in). Never waits forever.
@@ -479,7 +506,7 @@ function render() {
         deviceMsg = shown ? 'On: we just sent a test notification.' : 'On, but this browser didn’t show the test notification. On a phone, try the Home Screen app.';
       }
     }
-    refresh();
+    refreshDevice();
   });
   // (Left clickable even where notifications aren't supported, so a tap explains why.)
   const deviceWarnNow = deviceWarn || !canNotify() || (canNotify() && Notification.permission === 'denied');
@@ -522,7 +549,9 @@ function render() {
       h('ul', { class: 'channels' },
         channel('●', 'In the app', h('p', { class: 'channel-note' }, 'Always on. Matches show under Today, with a count on the Notifications tab.')),
         channel('✉', 'Email', emailChannel()),
-        channel('▣', 'This device', deviceToggle, h('p', { class: `channel-note${deviceWarnNow ? ' warn' : ''}`, id: 'alerts-device-status', role: 'status' }, deviceStatus)))),
+        channel('▣', 'This device', ...(iosBrowser()
+          ? [homeScreenSteps()]
+          : [deviceToggle, h('p', { class: `channel-note${deviceWarnNow ? ' warn' : ''}`, id: 'alerts-device-status', role: 'status' }, deviceStatus)])))),
 
     // 4. Your data
     h('section', { class: 'card alerts-card', 'aria-labelledby': 'h-data' },

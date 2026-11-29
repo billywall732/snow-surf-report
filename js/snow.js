@@ -93,6 +93,8 @@ export function renderSnow(snowSection) {
     rowValue: (r) => (ok(r.forecast) ? [inch(snowComing(r, days())), `${days()} days`] : ['—', 'no forecast']),
     week: snowWeek,
     tiles: snowTiles,
+    // Fit chips that repeat a tile: steepness (Steep) and snow amounts (Coming, Last 48h)
+    inTiles: (r) => /% advanced terrain$|" (fresh|coming)\b/.test(r),
     summary: (r) => {
       const wk = snowWeek(r);
       const best = wk && wk.vals.reduce((b, v, i) => (v > wk.vals[b] ? i : b), 0);
@@ -122,7 +124,7 @@ const statusText = (season) => (season.status === 'open' ? (season.assumed ? 'Li
 function snowWeek(r) {
   if (!ok(r.forecast)) return null;
   const d = r.forecast.data.days.slice(0, 7);
-  return { label: 'Snowfall this week', vals: d.map((x) => x.snowfall ?? 0), dates: d.map((x) => x.date), color: 'var(--snowc)', hot: (v) => v >= 2, fmt: (v) => (v ? String(Math.round(v * 10) / 10) : '0') };
+  return { label: 'Snowfall this week', vals: d.map((x) => x.snowfall ?? 0), dates: d.map((x) => x.date), color: 'var(--snowc)', hot: (v) => v >= 2, fmt: (v) => (v ? inch(v).replace('″', '') : '0') }; // same rounding as the tiles
 }
 
 function snowTiles(r) {
