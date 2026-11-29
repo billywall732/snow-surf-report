@@ -227,7 +227,7 @@ const STEPS = {
         // Travel questions are measured from home
         h('fieldset', { class: 'walk-set' }, h('legend', {}, '📍 Where you ride from'),
           h('p', {}, rider.homeExplicit ? ['Home: ', h('strong', {}, rider.home.label)] : 'Pasadena is the default. Use your location or pick a city.'),
-          btn(locateMsg === 'Finding you…' ? 'Finding you…' : '📍 Use my location', () => locateHome((m) => { locateMsg = m; draw(); }), 'action-button walk-locate'),
+          btn(locateMsg === 'Finding you…' ? 'Finding you…' : '📍 Use my location', () => locateHome((m) => { locateMsg = m; draw(); }), 'action-button secondary walk-locate'),
           locateMsg && locateMsg !== 'Finding you…' ? h('p', { class: 'fine warn', role: 'status' }, locateMsg) : null,
           h('div', { class: 'list-controls' },
             selectBox('Or pick a city', [['', rider.homeExplicit && rider.home && !cityNow ? `(${rider.home.label})` : 'Choose a city'], ...CITIES.map(([n]) => [n, n])], cityNow, (v) => {
@@ -325,7 +325,7 @@ function notifyStep() {
     box.checked = true;
     box.dispatchEvent(new Event('change'));
     setTimeout(draw, 1500);
-  });
+  }, 'action-button secondary');
   if (deviceOn) deviceButton.disabled = true;
   const signedIn = Boolean(account.user);
   return {
@@ -345,7 +345,7 @@ function notifyStep() {
           : h('p', {}, 'Coming soon: a morning email when your mountains or beaches match. Sign-in is switched off for now, so your setup stays on this device.'),
         signedIn
           ? h('p', { class: 'fine' }, `Signed in as ${account.user.email}. Email alerts are set up on the Notifications tab.`)
-          : isConfigured ? [btn(account.busy ? 'Signing in…' : 'Sign in with Google', () => signIn(), 'action-button google'), account.error ? h('p', { class: 'fine warn', role: 'status' }, account.error) : null] : null,
+          : isConfigured ? [btn(account.busy ? 'Signing in…' : 'Sign in with Google', () => signIn(), 'action-button secondary google'), account.error ? h('p', { class: 'fine warn', role: 'status' }, account.error) : null] : null,
         isConfigured ? h('p', { class: 'fine' }, 'Not now? Carry on: you can finish setting up and add email alerts any time.') : null),
     ],
   };

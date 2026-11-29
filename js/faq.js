@@ -131,7 +131,7 @@ const FAQ = [
       'On iPhone, notifications only work in the Home Screen app: in Safari tap Share → Add to Home Screen, open Snow and Surf from your Home Screen, and turn it on there.',
     ]],
     ['I chose mountains but they aren’t under “Today”', [
-      '“Today” only lists places that match right now (for example, 4" or more of snow coming). Tap “Watching …” just below it to see every mountain and beach your alerts cover, with how each looks today.',
+      '“Today” only lists places that match right now (for example, 6" or more of snow coming to an open mountain). Tap “Watching …” just below it to see every mountain and beach your alerts cover, with how each looks today.',
     ]],
   ]],
   ['Data and privacy', [

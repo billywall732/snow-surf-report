@@ -36,8 +36,17 @@ function sceneFor(tabId) {
 
 function renderHeader() {
   const updated = new Date(report.generatedAt);
-  document.getElementById('updated').textContent =
-    'Updated ' + updated.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+  // Pacific time, like the page heading (the report is built for the West Coast).
+  // Short so it stays on one line on a phone: "Updated 7:24 AM", or "Updated Sat 7:24 AM" if not today.
+  const tz = 'America/Los_Angeles';
+  const day = (d) => d.toLocaleDateString('en-US', { timeZone: tz });
+  const time = updated.toLocaleTimeString('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' });
+  const el = document.getElementById('updated');
+  const word = document.createElement('span');
+  word.className = 'updated-word'; // hidden on phones: the green dot and the time are enough
+  word.textContent = 'Updated ';
+  el.replaceChildren(word, `${day(updated) === day(new Date()) ? '' : `${updated.toLocaleDateString('en-US', { timeZone: tz, weekday: 'short' })} `}${time}`);
+  el.title = updated.toLocaleString('en-US', { timeZone: tz, dateStyle: 'full', timeStyle: 'short' }) + ' (Pacific)';
 
   const ageHours = (Date.now() - updated) / 3_600_000;
   const stale = document.getElementById('stale');

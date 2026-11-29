@@ -18,6 +18,15 @@ const WETSUITS = [
   [-Infinity, '6/5 hooded suit, 7 mm booties, mittens', 'Very cold water: keep sessions short'],
 ];
 
+// A beach's water temperature: the buoy's reading when there is one, otherwise the
+// wave model's. { f, modelled } or null. Shared by the site and the alert emails.
+export function waterTemp(spot) {
+  const buoy = spot.buoy?.status === 'ok' ? spot.buoy.data.waterTempF : null;
+  if (buoy != null) return { f: Math.round(buoy), modelled: false };
+  const model = spot.waves?.status === 'ok' ? spot.waves.data.seaSurfaceTempF : null;
+  return model != null ? { f: Math.round(model), modelled: true } : null;
+}
+
 // { suit, note } for a water temperature, or null if unknown. Cold, windy air
 // (it's hard to warm up between waves) bumps you one step warmer.
 export function wetsuitFor(waterF, { airF = null, windMph = null } = {}) {

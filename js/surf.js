@@ -7,7 +7,7 @@ import { arrow, ico } from './icons.js';
 import { nextAlertCard, notifyButton } from './alerts.js';
 import { loadRider, openProfile } from './rider.js';
 import { distanceMi, surfBlockers } from './recommend.js';
-import { uvAdvice, wetsuitFor } from './gear.js';
+import { uvAdvice, waterTemp, wetsuitFor } from './gear.js';
 import { fitDays, hasProfile, onProfileChange, profileText, setSkills } from './skill.js';
 import {
   add, chartSlot, compass, dataTable, drawCharts, formatShortDate, formatTime,
@@ -28,9 +28,6 @@ tideCard.addEventListener('toggle', () => { if (tideCard.open) drawCharts(); });
 const waveFt = (s) => (ok(s.waves) ? s.waves.data.heightFt ?? 0 : 0);
 // Period: the buoy's measured one if it's reporting, else the model's (same rule as the rating)
 const period = (s) => (ok(s.buoy) && s.buoy.data.dominantPeriodS) || (ok(s.waves) ? s.waves.data.periodS : null);
-const waterTemp = (s) => (ok(s.buoy) && s.buoy.data.waterTempF != null
-  ? { f: Math.round(s.buoy.data.waterTempF), modelled: false }
-  : ok(s.waves) && s.waves.data.seaSurfaceTempF != null ? { f: Math.round(s.waves.data.seaSurfaceTempF), modelled: true } : null);
 
 function matches(s, q) {
   if (STATE_CODES.has(q)) return s.region.toLowerCase() === q;
