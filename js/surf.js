@@ -1,6 +1,6 @@
 // The Surf tab: everything specific to beaches. The shared parts (pins, list,
 // detail view, map) come from places.js.
-import { svg, timeChart } from './charts.js';
+import { dayChart, svg, timeChart } from './charts.js';
 import { setTideLevel } from './background.js';
 import { createPlacesTab, stateFilter } from './places.js';
 import { arrow, ico } from './icons.js';
@@ -454,17 +454,36 @@ function forYou(s) {
       h('p', { class: 'fine' }, 'Set your level and board in your ', b, ' to see whether this beach suits you.'),
     ];
   }
-  const days = fitDays(s);
+  const days = fitDays(s).slice(0, 7);
+  const rel = (r) => ({ offshore: 'off', onshore: 'on' })[r] ?? 'cross';
+  const why = (d) => (d.fits ? 'Fits you' : d.reasons[0]);
+  const fits = days.filter((d) => d.fits).length;
   return [
     h('h4', {}, 'For you'),
     notes,
-    h('p', { class: 'fine' }, `As ${/^[aeiou]/i.test(profileText()) ? 'an' : 'a'} ${profileText()}, at ${section.sessionHour ?? 7} AM each day:`),
-    h('ul', { class: 'fit-days' }, days.map((d, i) => h('li', { class: d.fits ? 'fits' : 'no-fit' },
-      h('span', { class: 'fit-mark', 'aria-hidden': 'true' }, d.fits ? '✓' : '✗'),
-      h('span', { class: 'fit-day' }, dayName(d.date, i)),
-      h('span', { class: 'fit-what' },
-        `${d.ft} ft @ ${d.s} s${d.wind ? `, ${d.wind.mph} mph ${d.wind.relative}` : ''}`,
-        h('span', { class: 'fit-why' }, d.fits ? 'Fits you' : d.reasons[0])),
-    ))),
+    h('p', { class: 'fine' }, `As ${/^[aeiou]/i.test(profileText()) ? 'an' : 'a'} ${profileText()}, at ${section.sessionHour ?? 7} AM each day. ${fits ? `${fits} of ${days.length} days fit you.` : 'No day this week fits you.'}`),
+    // Bars: wave height, green when it fits you. Line: wind (mph). Arrows: wind direction.
+    chartSlot((el) => dayChart(el, {
+      title: `Wave height and wind for the next ${days.length} days. ${days.map((d, i) => `${dayName(d.date, i)}: ${d.ft} ft at ${d.s} s, ${d.wind ? `${d.wind.mph} mph ${d.wind.relative}` : 'wind unknown'}, ${why(d)}`).join('. ')}.`,
+      barUnit: ' ft',
+      rightUnit: '',
+      rightMin: 0,
+      days: days.map((d, i) => ({
+        label: i === 0 ? 'Today' : dayName(d.date, i).slice(0, 3),
+        bar: d.ft,
+        barClass: d.fits ? 'fits' : 'no-fit',
+        barLabel: `${Math.round(d.s)}s`,
+        line: d.wind?.mph ?? null,
+        under: d.wind ? rel(d.wind.relative) : null,
+        deg: d.wind?.deg,
+        tip: `${dayName(d.date, i)}: ${d.ft} ft @ ${d.s} s${d.wind ? `, ${d.wind.mph} mph ${d.wind.relative}` : ''}. ${d.fits ? '✓' : '✗'} ${why(d)}`,
+      })),
+    })),
+    h('div', { class: 'chart-key' },
+      h('span', {}, h('i', { class: 'k-fits' }), 'Fits you'), h('span', {}, h('i', { class: 'k-nofit' }), 'Doesn’t fit'),
+      h('span', {}, h('i', { class: 'k-line' }), 'Wind (mph, right)'), h('span', {}, 'Labels: swell period'),
+      h('span', {}, h('b', { class: 'rel-off' }, '↓'), 'off'), h('span', {}, h('b', { class: 'rel-cross' }, '↓'), 'cross'), h('span', {}, h('b', { class: 'rel-on' }, '↓'), 'onshore')),
+    dataTable('Wave height, period and wind by day, and whether it fits you', ['Day', 'Waves', 'Wind', 'For you'],
+      days.map((d, i) => [dayName(d.date, i), `${d.ft} ft @ ${d.s} s`, d.wind ? `${d.wind.mph} mph ${d.wind.relative}` : '—', `${d.fits ? '✓' : '✗'} ${why(d)}`])),
   ];
 }

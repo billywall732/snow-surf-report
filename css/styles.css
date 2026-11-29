@@ -2228,3 +2228,45 @@ dialog.detail .close-button svg.i { width: 20px; height: 20px; }
 .action-button.secondary, .header-sign-in { color: var(--ink); background: transparent; box-shadow: inset 0 0 0 1.5px var(--rule); font-weight: 650; }
 .action-button.secondary:hover, .header-sign-in:hover { background: var(--surface-2); }
 @media (max-width: 420px) { .updated-word { display: none; } }
+
+/* ---------- Visual detail sheets: day charts, chips, terrain bar, wear rows, about list ---------- */
+.day-chart .bar.fits { fill: var(--go); }
+.day-chart .bar.no-fit { fill: var(--skip); opacity: .45; }
+.day-chart .bar.snow { fill: var(--snowc); }
+.day-chart .bar-label { fill: var(--ink-2); font: 600 10.5px var(--sans); font-variant-numeric: tabular-nums; }
+.day-chart .line2 { fill: none; stroke: var(--ink-2); stroke-width: 1.75; stroke-dasharray: 4 3; }
+.day-chart .line2-dot { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5; }
+.day-chart .band { fill: var(--look); opacity: .16; }
+.day-chart .tick-today { fill: var(--ink); font-weight: 700; }
+.day-chart .wind-arrow path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.day-chart .rel-off path, .chart-key .rel-off { stroke: var(--go); color: var(--go); }
+.day-chart .rel-cross path, .chart-key .rel-cross { stroke: var(--look); color: var(--look); }
+.day-chart .rel-on path, .chart-key .rel-on { stroke: var(--skip); color: var(--skip); }
+.chart-key { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 8px; color: var(--muted); font-size: 12px; }
+.chart-key span { display: inline-flex; align-items: center; gap: 5px; }
+.chart-key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.chart-key .k-fits { background: var(--go); }
+.chart-key .k-nofit { background: var(--skip); opacity: .45; }
+.chart-key .k-snow { background: var(--snowc); }
+.chart-key .k-band { background: var(--look); opacity: .3; }
+.chart-key .k-line { height: 0; border-top: 2px dashed var(--ink-2); border-radius: 0; }
+.fy-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.fy-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 13px; background: var(--surface-2); border: 1px solid var(--rule); }
+.fy-chip .i { width: 15px; height: 15px; }
+.fy-chip.up .i { color: var(--go); }
+.fy-chip.down { color: var(--ink-2); border-style: dashed; }
+.fy-chip.down .i { color: var(--look); }
+.terrain-bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--surface-2); margin: 4px 0 6px; }
+.t-green { background: #2e9e4f; } .t-blue { background: #2f63c4; } .t-black { background: var(--ink); } /* (ink flips in dark mode, so black runs stay visible) */
+.terrain-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
+.terrain-key span { display: inline-flex; align-items: center; gap: 6px; }
+.terrain-key i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.wear-rows { display: grid; gap: 6px; margin: 10px 0; }
+.wear-row { display: grid; grid-template-columns: 28px 56px 1fr; align-items: center; gap: 8px; font-size: 14px; }
+.wear-row .wr-i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--surface-2); color: var(--snowc); }
+.wear-row .wr-k { font-weight: 650; color: var(--ink-2); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.about-list { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 6px; font-size: 14px; }
+.about-list li { display: grid; grid-template-columns: 18px 110px 1fr; gap: 8px; align-items: start; }
+.about-list .i { width: 16px; height: 16px; color: var(--muted); margin-top: 2px; }
+.about-list .ab-k { color: var(--muted); }
+@media (max-width: 420px) { .about-list li { grid-template-columns: 18px 102px 1fr; } }

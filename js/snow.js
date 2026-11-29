@@ -1,7 +1,7 @@
 // The Snow tab: everything specific to mountains. The shared parts (pins, list,
 // detail view, map) come from places.js.
-import { timeChart } from './charts.js';
-import { createPlacesTab, stateFilter } from './places.js';
+import { dayChart, timeChart } from './charts.js';
+import { createPlacesTab, stateFilter, tilesEl } from './places.js';
 import { ico } from './icons.js';
 import { snowComing } from './alert-rules.js';
 import { nextAlertCard, notifyButton } from './alerts.js';
@@ -157,12 +157,16 @@ function seasonPill(season) {
 
 function snowStats(obs) {
   const d = obs.data;
+  // Base depth: thin under 24", solid from there (same rule as the top tile); 48"+ shows green
+  const base = d.depthNow;
+  const depth = base == null ? null : base < 24 ? ['Thin', 'warn'] : base < 48 ? ['Solid', ''] : ['Solid', 'good'];
   return [
-    h('div', { class: 'stats' },
-      stat('New 24h', num(d.newSnow.h24, '"')),
-      stat('New 48h', num(d.newSnow.h48, '"')),
-      stat('New 7d', num(d.newSnow.d7, '"')),
-      stat('Base', num(d.depthNow, '"'))),
+    tilesEl([
+      { k: 'New 24h', icon: ico('snow'), c: 'var(--snowc)', v: num(d.newSnow.h24, '″'), s: 'last day' },
+      { k: 'New 48h', icon: ico('snow'), c: 'var(--snowc)', v: num(d.newSnow.h48, '″'), s: 'two days', tone: d.newSnow.h48 >= 6 ? 'good' : '' },
+      { k: 'New 7d', icon: ico('cal'), c: 'var(--snowc)', v: num(d.newSnow.d7, '″'), s: 'this week' },
+      { k: 'Base', icon: ico('layers'), c: depth?.[1] === 'warn' ? 'var(--look)' : depth?.[1] === 'good' ? 'var(--go)' : 'var(--snowc)', v: num(base, '″'), s: depth?.[0] ?? 'No data', tone: depth?.[1] ?? '' },
+    ]),
     h('p', { class: 'fine' },
       obs.modelled
         ? `Modelled by ${sourceName(obs.source)}. ${obs.note ?? 'No SNOTEL station nearby.'}`
@@ -281,28 +285,38 @@ function detailBody(r) {
     ok(fc) ? wearSection(fc.data.days[0]) : null,
     ok(fc) ? forecastTable(fc) : unavailable('Forecast', fc),
     ok(obs) && obs.data.depthHistory.length > 1 ? depthChart(r) : null,
+    h('h4', {}, 'Terrain mix'),
+    terrainBar(r.terrain),
     h('h4', {}, 'About'),
-    h('dl', { class: 'facts' },
-      (r.passes ?? []).map((p) => [h('dt', {}, `${p.pass} Pass`), h('dd', {}, p.access)]),
-      h('dt', {}, 'Terrain'), h('dd', {}, terrainText(r.terrain)),
-      h('dt', {}, 'Terrain parks'), h('dd', {}, r.terrainParks === true ? 'Yes' : r.terrainParks === false ? 'No' : 'Not listed'),
-      h('dt', {}, 'Snowboarding'), h('dd', {}, r.skiersOnly ? 'Not allowed (skiers only)' : 'Allowed'),
-      h('dt', {}, 'Season'), h('dd', {}, r.season.opensOn ? `Opens ${formatShortDate(r.season.opensOn)}` : 'Dates not set'),
-      h('dt', {}, 'Snow data'), h('dd', {}, station),
-      h('dt', {}, 'Location'), h('dd', {}, `${r.lat.toFixed(3)}, ${r.lon.toFixed(3)}`),
-      h('dt', {}, 'Fetched'), h('dd', {}, ok(fc) ? new Date(fc.fetchedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '—')),
+    h('ul', { class: 'about-list' },
+      (r.passes ?? []).map((p) => aboutRow('star', `${p.pass} Pass`, p.access)),
+      aboutRow('flag', 'Terrain parks', r.terrainParks === true ? 'Yes' : r.terrainParks === false ? 'No' : 'Not listed'),
+      aboutRow('board', 'Snowboarding', r.skiersOnly ? 'Not allowed (skiers only)' : 'Allowed'),
+      aboutRow('cal', 'Season', r.season.opensOn ? `Opens ${formatShortDate(r.season.opensOn)}` : 'Dates not set'),
+      aboutRow('layers', 'Snow data', station),
+      aboutRow('pin', 'Location', `${r.lat.toFixed(3)}, ${r.lon.toFixed(3)}`),
+      aboutRow('clock', 'Fetched', ok(fc) ? new Date(fc.fetchedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '—')),
   ];
 }
 
+const aboutRow = (icon, k, v) => h('li', {}, ico(icon), h('span', { class: 'ab-k' }, k), h('span', { class: 'ab-v' }, v));
+
 // "15% beginner · 30% intermediate · 55% advanced (20% expert)"
-function terrainText(t) {
-  if (!t) return 'Not listed';
-  const parts = [['beginner', t.beginner], ['intermediate', t.intermediate], ['advanced', t.advanced]]
-    .filter(([, v]) => v != null).map(([k, v]) => `${v}% ${k}`);
-  return `${parts.join(' · ')}${t.expert ? ` (${t.expert}% expert)` : ''}`;
+// The terrain mix as a stacked bar: green beginner, blue intermediate, black advanced
+function terrainBar(t) {
+  if (!t) return h('span', {}, 'Not listed');
+  const parts = [['beginner', t.beginner, 'green'], ['intermediate', t.intermediate, 'blue'], ['advanced', t.advanced, 'black']].filter(([, v]) => v != null);
+  const text = `${parts.map(([k, v]) => `${v}% ${k}`).join(', ')}${t.expert ? ` (${t.expert}% expert)` : ''}`;
+  return h('div', { class: 'terrain-mix' },
+    h('div', { class: 'terrain-bar', role: 'img', 'aria-label': `Terrain: ${text}` },
+      parts.map(([k, v, c]) => h('span', { class: `t-${c}`, style: `width:${v}%`, title: `${v}% ${k}` }))),
+    h('div', { class: 'terrain-key', 'aria-hidden': 'true' },
+      parts.map(([k, v, c]) => h('span', {}, h('i', { class: `t-${c}` }), `${v}% ${k}`)),
+      t.expert ? h('span', {}, `(${t.expert}% expert)`) : null));
 }
 
 // Does this mountain suit you? Uses your Rider Profile.
+// Does this mountain suit you? Uses your Rider Profile. One chip per reason.
 function forYou(r) {
   const rider = loadRider();
   if (!hasSkiRider(rider)) {
@@ -311,56 +325,78 @@ function forYou(r) {
     return [h('h4', {}, 'For you'), h('p', { class: 'fine' }, b, ' to see whether this mountain suits how you ride.')];
   }
   const { blockers, reasons } = skiFit(r, rider);
-  const row = (good, text) => h('li', { class: good ? 'fits' : 'no-fit' },
-    h('span', { class: 'fit-mark', 'aria-hidden': 'true' }, good ? '✓' : '✗'),
-    h('span', {}, h('span', { class: 'visually-hidden' }, good ? 'Good: ' : 'Not for you: '), text));
-  // Reasons that are really downsides get a ✗ too
+  // Reasons that are really downsides are marked as such
   const bad = /^(No terrain park|Little beginner terrain|Terrain mix unknown)/;
+  const icon = (x) => (/park/i.test(x) ? 'flag' : /beginner|learn/i.test(x) ? 'user' : /steep|advanced|expert|terrain/i.test(x) ? 'mountain'
+    : /skiers only|snowboard/i.test(x) ? 'board' : /mi\b|away|drive/i.test(x) ? 'pin' : /pass|ikon|epic/i.test(x) ? 'star' : /snow|powder/i.test(x) ? 'snow' : 'check');
+  const chip = (good, x) => h('span', { class: `fy-chip ${good ? 'up' : 'down'}` }, ico(icon(x)), h('span', { class: 'visually-hidden' }, good ? 'Good: ' : 'Not for you: '), x);
   return [
     h('h4', {}, 'For you'),
     h('p', { class: 'fine' }, `As a ${skiText(rider) || 'rider'}:`),
-    h('ul', { class: 'for-you-list' },
-      blockers.map((x) => row(false, x)),
-      reasons.filter(Boolean).map((x) => row(!bad.test(x), x))),
+    h('div', { class: 'fy-chips' },
+      blockers.map((x) => chip(false, x)),
+      reasons.filter(Boolean).map((x) => chip(!bad.test(x), x))),
   ];
 }
 
 // The detail view's "What to wear today" section
+// The detail view's "What to wear today" section: four tiles, then the layers as icon rows
 function wearSection(day) {
   const w = layersFor(day);
   if (!w) return null;
+  const row = (icon, k, v) => h('div', { class: 'wear-row' }, h('span', { class: 'wr-i' }, ico(icon)), h('span', { class: 'wr-k' }, k), h('span', { class: 'wr-v' }, v));
   return [
     h('h4', {}, 'What to wear today'),
-    h('div', { class: 'stats' },
-      stat('High', `${day.tempHigh}°F`),
-      stat('Low', `${day.tempLow}°F`),
-      stat('Feels like', w.feelsLike ? `${w.low}–${w.high}°F` : '—'),
-      stat('Wind', `${day.windMax} mph`)),
-    h('dl', { class: 'facts' },
-      h('dt', {}, 'Base'), h('dd', {}, w.layers.base),
-      h('dt', {}, 'Mid'), h('dd', {}, w.layers.mid),
-      h('dt', {}, 'Outer'), h('dd', {}, w.layers.outer),
-      h('dt', {}, 'Extras'), h('dd', {}, w.layers.extras)),
+    tilesEl([
+      { k: 'High', icon: ico('temp'), c: 'var(--look)', v: `${day.tempHigh}°`, s: 'at the base' },
+      { k: 'Low', icon: ico('moon'), c: 'var(--snowc)', v: `${day.tempLow}°`, s: 'overnight' },
+      { k: 'Feels like', icon: ico('user'), v: w.feelsLike ? `${w.low}–${w.high}°` : '—', s: '9 AM–4 PM' },
+      { k: 'Wind', icon: ico('wind'), v: `${day.windMax} mph`, s: `Gusts ${day.gustMax}`, tone: day.gustMax >= 40 ? 'warn' : '' },
+    ]),
+    h('div', { class: 'wear-rows' },
+      row('temp', 'Base', w.layers.base),
+      row('layers', 'Mid', w.layers.mid),
+      row('wind', 'Outer', w.layers.outer),
+      row('plus', 'Extras', w.layers.extras)),
     w.notes.map((n) => h('p', { class: 'fine' }, n)),
     w.warning ? h('p', { class: 'fine warn' }, w.warning) : null,
     h('p', { class: 'fine' }, '“Feels like” includes wind chill, from 9 AM to 4 PM at the mountain’s location. It’s colder up top: about 3–5°F less for every 1,000 ft you climb.'),
   ];
 }
 
+// 7-day forecast: a chart first (snow bars, high/low band), the full table behind "Show table"
 function forecastTable(fc) {
+  const days = fc.data.days.slice(0, 7);
   return [
     h('h4', {}, '7-day forecast'),
-    h('div', { class: 'table-scroll' },
-      h('table', { class: 'forecast-table' },
-        h('thead', {}, h('tr', {},
-          ['Day', 'Snow', 'High', 'Low', 'Feels like', 'Wind', 'Gusts'].map((x) => h('th', { scope: 'col' }, x)))),
-        h('tbody', {}, fc.data.days.map((d, i) => h('tr', {},
-          h('th', { scope: 'row' }, formatDay(d.date, i)),
-          h('td', {}, `${d.snowfall > 0 ? d.snowfall : 0}"`),
-          h('td', {}, `${d.tempHigh}°`),
-          h('td', {}, `${d.tempLow}°`),
-          h('td', {}, d.feelsLow != null ? `${d.feelsLow}–${d.feelsHigh}°` : '—'),
-          h('td', {}, `${d.windMax} mph`),
-          h('td', {}, `${d.gustMax} mph`)))))),
+    chartSlot((el) => dayChart(el, {
+      title: `Snowfall and temperature for the next ${days.length} days. ${days.map((d, i) => `${formatDay(d.date, i)}: ${d.snowfall > 0 ? d.snowfall : 0} inches of snow, ${d.tempLow} to ${d.tempHigh}°F`).join('. ')}.`,
+      barUnit: '″',
+      rightUnit: '°',
+      days: days.map((d, i) => ({
+        label: i === 0 ? 'Today' : formatDay(d.date, i).slice(0, 3),
+        bar: d.snowfall > 0 ? d.snowfall : 0,
+        barClass: 'snow',
+        barLabel: d.snowfall > 0 ? `${d.snowfall}″` : '',
+        lo: d.tempLow,
+        hi: d.tempHigh,
+        tip: `${formatDay(d.date, i)}: ${d.snowfall > 0 ? d.snowfall : 0}″ snow, ${d.tempLow}–${d.tempHigh}°F, wind ${d.windMax} mph`,
+      })),
+    })),
+    h('div', { class: 'chart-key' }, h('span', {}, h('i', { class: 'k-snow' }), 'Snow (inches)'), h('span', {}, h('i', { class: 'k-band' }), 'Low to high °F (right)')),
+    h('details', { class: 'data-table' },
+      h('summary', {}, 'Show table'),
+      h('div', { class: 'table-scroll' },
+        h('table', { class: 'forecast-table' },
+          h('thead', {}, h('tr', {},
+            ['Day', 'Snow', 'High', 'Low', 'Feels like', 'Wind', 'Gusts'].map((x) => h('th', { scope: 'col' }, x)))),
+          h('tbody', {}, fc.data.days.map((d, i) => h('tr', {},
+            h('th', { scope: 'row' }, formatDay(d.date, i)),
+            h('td', {}, `${d.snowfall > 0 ? d.snowfall : 0}"`),
+            h('td', {}, `${d.tempHigh}°`),
+            h('td', {}, `${d.tempLow}°`),
+            h('td', {}, d.feelsLow != null ? `${d.feelsLow}–${d.feelsHigh}°` : '—'),
+            h('td', {}, `${d.windMax} mph`),
+            h('td', {}, `${d.gustMax} mph`))))))),
   ];
 }
