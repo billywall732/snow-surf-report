@@ -292,11 +292,22 @@ function detailBody(r) {
       (r.passes ?? []).map((p) => aboutRow('star', `${p.pass} Pass`, p.access)),
       aboutRow('flag', 'Terrain parks', r.terrainParks === true ? 'Yes' : r.terrainParks === false ? 'No' : 'Not listed'),
       aboutRow('board', 'Snowboarding', r.skiersOnly ? 'Not allowed (skiers only)' : 'Allowed'),
-      aboutRow('cal', 'Season', r.season.opensOn ? `Opens ${formatShortDate(r.season.opensOn)}` : 'Dates not set'),
+      aboutRow('cal', 'Season', seasonText(r.season)),
       aboutRow('layers', 'Snow data', station),
       aboutRow('pin', 'Location', `${r.lat.toFixed(3)}, ${r.lon.toFixed(3)}`),
-      aboutRow('clock', 'Fetched', ok(fc) ? new Date(fc.fetchedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '—')),
+      aboutRow('clock', 'Fetched', fc?.fetchedAt ? new Date(fc.fetchedAt).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', dateStyle: 'medium', timeStyle: 'short' }) + ' PT' : '—')),
   ];
+}
+
+// "Opened Nov 23 · closes Apr 19 (announcement)", from the dates in config/locations.json
+function seasonText(s) {
+  if (!s.opensOn && !s.closesOn) return 'Dates not announced';
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+  const parts = [
+    s.opensOn ? `${s.opensOn <= today ? 'Opened' : 'Opens'} ${formatShortDate(s.opensOn)}` : null,
+    s.closesOn ? `closes ${formatShortDate(s.closesOn)}` : 'closing date not announced',
+  ].filter(Boolean);
+  return [parts.join(' · '), s.sourceUrl ? [' (', h('a', { href: s.sourceUrl, target: '_blank', rel: 'noopener' }, 'announcement'), ')'] : null];
 }
 
 const aboutRow = (icon, k, v) => h('li', {}, ico(icon), h('span', { class: 'ab-k' }, k), h('span', { class: 'ab-v' }, v));

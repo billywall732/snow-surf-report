@@ -19,9 +19,10 @@
         ],
         "coordSource": "Wikidata Q4690826",
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-11-28",
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Opening day announced on the home page. Checked 2026-11-29.",
+          "source": "https://www.aftonalps.com/"
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 874 km away; using Open-Meteo's modelled snow depth.",
@@ -56,7 +57,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Only a pass-policy \"core season\" (Dec 7-Apr 17), not an opening announcement. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 1853 km away; using Open-Meteo's modelled snow depth.",
@@ -77,9 +79,10 @@
         "timezone": "America/Denver",
         "coordSource": "Wikidata Q2840279",
         "season": {
-          "opensOn": null,
-          "closesOn": null,
-          "todo": "Opening date not set"
+          "opensOn": "2026-11-25",
+          "closesOn": "2027-04-25",
+          "note": "Projected opening and closing, conditions permitting. Checked 2026-11-29.",
+          "source": "https://www.alta.com/about"
         },
         "snotel": {
           "triplet": "1308:UT:SNTL",
@@ -119,9 +122,10 @@
         "timezone": "America/Anchorage",
         "coordSource": "Wikidata Q9147336",
         "season": {
-          "opensOn": null,
-          "closesOn": null,
-          "todo": "Opening date not set"
+          "opensOn": "2026-11-28",
+          "closesOn": "2027-04-25",
+          "note": "2026/27 season dates, conditions permitting. Checked 2026-11-29.",
+          "source": "https://www.alyeskaresort.com/about-the-mountain/"
         },
         "snotel": {
           "triplet": "1103:AK:SNTL",
@@ -160,7 +164,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Opening and closing listed as TBD. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": {
           "triplet": "505:CO:SNTL",
@@ -198,9 +203,10 @@
         "timezone": "America/Denver",
         "coordSource": "Wikidata Q7548669 (Snowmass)",
         "season": {
-          "opensOn": null,
-          "closesOn": null,
-          "todo": "Opening date not set"
+          "opensOn": "2026-11-26",
+          "closesOn": "2027-04-18",
+          "note": "Season dates on the 2026-27 pass page. Checked 2026-11-29.",
+          "source": "https://www.aspensnowmass.com/visit/tickets-and-passes/2026-2027-season-passes"
         },
         "snotel": {
           "triplet": "669:CO:SNTL",
@@ -239,7 +245,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2581 km away; using Open-Meteo's modelled snow depth.",
@@ -274,7 +281,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": {
           "triplet": "1040:CO:SNTL",
@@ -309,9 +317,10 @@
         "snotel": null,
         "snotelTodo": "No NRCS SNOTEL station within 250 km. Snow depth falls back to Open-Meteo's modelled value.",
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-11-25",
           "closesOn": null,
-          "todo": "Opening date not announced yet"
+          "note": "Bear Mountain and Snow Summit open daily from Nov 25. Closing date not announced.",
+          "source": "https://www.bigbearmountainresort.com/opening-day"
         },
         "passes": [
           {
@@ -342,9 +351,10 @@
         "timezone": "America/Denver",
         "coordSource": "Wikidata Q4906372",
         "season": {
-          "opensOn": null,
-          "closesOn": null,
-          "todo": "Opening date not set"
+          "opensOn": "2026-11-25",
+          "closesOn": "2027-04-25",
+          "note": "Daily to Apr 11, then bonus weekends to Apr 25, conditions permitting. Checked 2026-11-29.",
+          "source": "https://www.bigskyresort.com/season-passes"
         },
         "snotel": {
           "triplet": "590:MT:SNTL",
@@ -383,7 +393,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2336 km away; using Open-Meteo's modelled snow depth.",
@@ -417,7 +428,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 1838 km away; using Open-Meteo's modelled snow depth.",
@@ -440,7 +452,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 1491 km away; using Open-Meteo's modelled snow depth.",
@@ -475,7 +488,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": {
           "triplet": "415:CO:SNTL",
@@ -507,9 +521,10 @@
         "timezone": "America/Denver",
         "coordSource": "Wikidata Q4967720",
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-11-24",
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Opening day announced; closing TBD. Checked 2026-11-29.",
+          "source": "https://www.brightonresort.com/winter-operations"
         },
         "snotel": {
           "triplet": "366:UT:SNTL",
@@ -542,7 +557,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2340 km away; using Open-Meteo's modelled snow depth.",
@@ -576,9 +592,10 @@
         "timezone": "America/Denver",
         "coordSource": "Wikidata Q2362338",
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-11-08",
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "26/27 Opening Day event page. Checked 2026-11-29.",
+          "source": "https://www.coppercolorado.com/events-activities/events-calendar/opening-day-2627/"
         },
         "snotel": {
           "triplet": "415:CO:SNTL",
@@ -623,7 +640,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": {
           "triplet": "380:CO:SNTL",
@@ -656,7 +674,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2556 km away; using Open-Meteo's modelled snow depth.",
@@ -676,9 +695,10 @@
         "timezone": "America/Los_Angeles",
         "coordSource": "Wikidata Q1624333",
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-11-28",
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Limited opening (Chinook Express only). Checked 2026-11-29.",
+          "source": "https://www.crystalmountainresort.com/media/news/whats-new-2627"
         },
         "snotel": {
           "triplet": "642:WA:SNTL",
@@ -716,9 +736,10 @@
         "timezone": "America/Denver",
         "coordSource": "Wikidata Q3021172",
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-12-05",
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Slated to open, conditions permitting. Checked 2026-11-29.",
+          "source": "https://www.deervalley.com/media-room/110526-new-trail-map"
         },
         "snotel": {
           "triplet": "814:UT:SNTL",
@@ -760,7 +781,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": {
           "triplet": "564:CO:SNTL",
@@ -798,9 +820,10 @@
         "timezone": "America/Chicago",
         "coordSource": "Wikidata Q5595907",
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-11-27",
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Opening day on the season pass page. Checked 2026-11-29.",
+          "source": "https://www.skigranitepeak.com/plan-purchase/season-passes"
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 1119 km away; using Open-Meteo's modelled snow depth.",
@@ -833,9 +856,10 @@
         ],
         "coordSource": "Wikidata Q1548153",
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-11-20",
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Vail Resorts release, Nov 17 2026. Closing date not announced.",
+          "source": "https://news.vailresorts.com/Tahoe-Opening-Days-2026"
         },
         "snotel": {
           "triplet": "518:CA:SNTL",
@@ -875,7 +899,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 1251 km away; using Open-Meteo's modelled snow depth.",
@@ -911,7 +936,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2067 km away; using Open-Meteo's modelled snow depth.",
@@ -940,7 +966,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2393 km away; using Open-Meteo's modelled snow depth.",
@@ -969,7 +996,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2315 km away; using Open-Meteo's modelled snow depth.",
@@ -990,9 +1018,10 @@
         "timezone": "America/Denver",
         "coordSource": "Wikidata Q10538901",
         "season": {
-          "opensOn": null,
-          "closesOn": null,
-          "todo": "Opening date not set"
+          "opensOn": "2026-11-27",
+          "closesOn": "2027-04-04",
+          "note": "Opening and closing day in the winter FAQ. Checked 2026-11-29.",
+          "source": "https://www.jacksonhole.com/winter-faq"
         },
         "snotel": {
           "triplet": "689:WY:SNTL",
@@ -1032,7 +1061,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date announced; the resort says it usually opens mid-December.",
+          "source": "https://www.junemountain.com/plan-your-trip/season-passes"
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 36 km away; using Open-Meteo's modelled snow depth.",
@@ -1074,7 +1104,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": {
           "triplet": "505:CO:SNTL",
@@ -1098,9 +1129,10 @@
         "timezone": "America/New_York",
         "coordSource": "Wikidata Q14711916 (Killington)",
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-11-17",
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Press release, Nov 15 2026. Checked 2026-11-29.",
+          "source": "https://killington.com/press-releases/killington-resort-opens-november-17-kicking-off-winter-202627-in-new-england"
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2468 km away; using Open-Meteo's modelled snow depth.",
@@ -1139,9 +1171,10 @@
         ],
         "coordSource": "Wikidata Q6415898",
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-11-23",
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Opened early (was Dec 4). Vail Resorts release, Nov 20 2026. Closing date not announced.",
+          "source": "https://news.vailresorts.com/2026-11-20-Kirkwood-Mountain-Resort-to-Open-Monday,-Nov-23,-Nearly-Two-Weeks-Early-Following-Significant-Early-Season-Snowfall"
         },
         "snotel": {
           "triplet": "1067:CA:SNTL",
@@ -1181,7 +1214,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2070 km away; using Open-Meteo's modelled snow depth.",
@@ -1209,7 +1243,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2228 km away; using Open-Meteo's modelled snow depth.",
@@ -1239,7 +1274,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2551 km away; using Open-Meteo's modelled snow depth.",
@@ -1265,9 +1301,10 @@
         "timezone": "America/Chicago",
         "coordSource": "Wikidata Q6705940",
         "season": {
-          "opensOn": null,
-          "closesOn": null,
-          "todo": "Opening date not set"
+          "opensOn": "2026-11-28",
+          "closesOn": "2027-05-02",
+          "note": "Beginner terrain from Nov 28; late season weekends to May 2. Targets, may change. Checked 2026-11-29.",
+          "source": "https://www.lutsen.com/mountain-info/hours-of-operation"
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 1080 km away; using Open-Meteo's modelled snow depth.",
@@ -1301,7 +1338,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 1705 km away; using Open-Meteo's modelled snow depth.",
@@ -1328,9 +1366,10 @@
           "note": "Closest NRCS SNOTEL, 52 km north near Conway Summit. Not on the mountain, so treat it as a regional signal."
         },
         "season": {
-          "opensOn": "2026-11-13",
+          "opensOn": "2026-11-05",
           "closesOn": null,
-          "note": "Announced opening day"
+          "note": "Opening day announced by the resort (26/27 Opening Day page). Closing date not announced.",
+          "source": "https://www.mammothmountain.com/things-to-do/events/opening-day"
         },
         "passes": [
           {
@@ -1370,7 +1409,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Only a ticket-calendar label, not an opening announcement. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2475 km away; using Open-Meteo's modelled snow depth.",
@@ -1399,7 +1439,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2532 km away; using Open-Meteo's modelled snow depth.",
@@ -1427,9 +1468,10 @@
         "timezone": "America/Los_Angeles",
         "coordSource": "Wikidata Q3326011",
         "season": {
-          "opensOn": null,
-          "closesOn": null,
-          "todo": "Opening date not set"
+          "opensOn": "2026-12-04",
+          "closesOn": "2027-05-31",
+          "note": "Daily operations, conditions permitting. Checked 2026-11-29.",
+          "source": "https://www.mtbachelor.com/the-mountain/hours-of-operation/"
         },
         "snotel": {
           "triplet": "815:OR:SNTL",
@@ -1475,7 +1517,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 1622 km away; using Open-Meteo's modelled snow depth.",
@@ -1501,9 +1544,10 @@
         ],
         "coordSource": "Wikidata Q7059771",
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-11-20",
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Vail Resorts release, Nov 17 2026. Closing date not announced.",
+          "source": "https://news.vailresorts.com/Tahoe-Opening-Days-2026"
         },
         "snotel": {
           "triplet": "834:CA:SNTL",
@@ -1541,9 +1585,10 @@
         ],
         "coordSource": "Wikidata Q7081931",
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-11-28",
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "2026 Opening Day event page. Checked 2026-11-29.",
+          "source": "https://www.okemo.com/explore-the-resort/activities-and-events/event-detail.aspx?id=%7B55d8d5c9-4bfe-499e-9905-b4a26450a4e4%7D"
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2480 km away; using Open-Meteo's modelled snow depth.",
@@ -1564,9 +1609,10 @@
         "timezone": "America/Los_Angeles",
         "coordSource": "Wikidata Q2182804",
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-11-21",
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Opening moved up to Sat Nov 21 (first announced Nov 25). Closing date not announced.",
+          "source": "https://www.palisadestahoe.com/events-and-activities/events-calendar/opening-day"
         },
         "snotel": {
           "triplet": "784:CA:SNTL",
@@ -1605,7 +1651,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 1568 km away; using Open-Meteo's modelled snow depth.",
@@ -1639,9 +1686,10 @@
         ],
         "coordSource": "Wikidata Q3821979",
         "season": {
-          "opensOn": null,
-          "closesOn": null,
-          "todo": "Opening date not set"
+          "opensOn": "2026-11-25",
+          "closesOn": "2027-04-19",
+          "note": "Hours of operation page; weather and conditions dependent. Checked 2026-11-29.",
+          "source": "https://www.parkcitymountain.com/explore-the-resort/about-the-resort/hours-of-operation.aspx"
         },
         "snotel": {
           "triplet": "814:UT:SNTL",
@@ -1681,7 +1729,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2250 km away; using Open-Meteo's modelled snow depth.",
@@ -1709,9 +1758,10 @@
         "timezone": "America/Los_Angeles",
         "coordSource": "Wikidata Q2255843",
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-11-27",
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Winter Opening Day event page. Checked 2026-11-29.",
+          "source": "https://www.schweitzer.com/things-to-do/events/winter-opening-day"
         },
         "snotel": {
           "triplet": "738:ID:SNTL",
@@ -1757,7 +1807,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2065 km away; using Open-Meteo's modelled snow depth.",
@@ -1785,9 +1836,10 @@
         "timezone": "America/Los_Angeles",
         "coordSource": "Wikidata Q7511301",
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-11-25",
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Resort's 2026/27 Opening Day event page. Closing date not announced.",
+          "source": "https://sierraattahoe.com/events/2026-27-opening-day/"
         },
         "snotel": {
           "triplet": "463:CA:SNTL",
@@ -1833,7 +1885,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 873 km away; using Open-Meteo's modelled snow depth.",
@@ -1853,9 +1906,10 @@
         "timezone": "America/Los_Angeles",
         "coordSource": "Wikidata Q7548326",
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-11-27",
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Fri-Sun only until Dec 11, then daily. Closing date not announced.",
+          "source": "https://www.bigbearmountainresort.com/opening-day"
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 259 km away; using Open-Meteo's modelled snow depth.",
@@ -1891,7 +1945,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": {
           "triplet": "1300:UT:SNTL",
@@ -1936,9 +1991,10 @@
           "note": "On the mountain, 9,170 ft."
         },
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-11-27",
           "closesOn": null,
-          "todo": "Sources disagree (Nov 25 vs Nov 27). Fill in once Snowbird confirms."
+          "note": "Press release, conditions permitting. Checked 2026-11-29.",
+          "source": "https://www.snowbird.com/community/press-releases/whats-new-at-snowbird-2026-27/"
         },
         "passes": [
           {
@@ -1970,9 +2026,10 @@
         "timezone": "America/Menominee",
         "coordSource": "Wikidata Q6023980",
         "season": {
-          "opensOn": null,
-          "closesOn": null,
-          "todo": "Opening date not set"
+          "opensOn": "2026-12-05",
+          "closesOn": "2027-04-11",
+          "note": "Anticipated dates (Jackson Creek Summit); targets, may change. Checked 2026-11-29.",
+          "source": "https://www.snowriver.com/mountain-info/hours-of-operation"
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 1108 km away; using Open-Meteo's modelled snow depth.",
@@ -2001,7 +2058,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2081 km away; using Open-Meteo's modelled snow depth.",
@@ -2027,9 +2085,10 @@
         "timezone": "America/Denver",
         "coordSource": "Wikidata Q7558292",
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-11-20",
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Opening party date, conditions permitting. Checked 2026-11-29.",
+          "source": "https://www.solitudemountain.com/plan-your-trip/deals-and-packages/midweek-passes"
         },
         "snotel": {
           "triplet": "366:UT:SNTL",
@@ -2061,7 +2120,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": {
           "triplet": "457:CO:SNTL",
@@ -2107,7 +2167,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": {
           "triplet": "791:WA:SNTL",
@@ -2147,7 +2208,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2450 km away; using Open-Meteo's modelled snow depth.",
@@ -2177,7 +2239,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "2026/27 opening day postponed; no new date yet. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2472 km away; using Open-Meteo's modelled snow depth.",
@@ -2203,9 +2266,10 @@
         "timezone": "America/New_York",
         "coordSource": "Wikidata Q7634969",
         "season": {
-          "opensOn": null,
-          "closesOn": null,
-          "todo": "Opening date not set"
+          "opensOn": "2026-11-21",
+          "closesOn": "2027-05-02",
+          "note": "Projected opening and closing. Checked 2026-11-29.",
+          "source": "https://www.sugarbush.com/plan-your-trip/season-passes"
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2448 km away; using Open-Meteo's modelled snow depth.",
@@ -2231,9 +2295,10 @@
         "timezone": "America/New_York",
         "coordSource": "Wikidata Q1547750",
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-11-20",
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Press release. Checked 2026-11-29.",
+          "source": "https://www.sugarloaf.com/press-releases/new-for-2027-winter"
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2632 km away; using Open-Meteo's modelled snow depth.",
@@ -2262,7 +2327,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": {
           "triplet": "895:ID:SNTL",
@@ -2301,7 +2367,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2601 km away; using Open-Meteo's modelled snow depth.",
@@ -2334,9 +2401,10 @@
         "timezone": "America/Denver",
         "coordSource": "Wikipedia (Taos Ski Valley village)",
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-11-26",
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Resort blog: scheduled to open. Checked 2026-11-29.",
+          "source": "https://www.skitaos.com/blog/2026/ski-magazine-calls-taos-a-standout-for-a-super-el-nino-winter"
         },
         "snotel": {
           "triplet": "1168:NM:SNTL",
@@ -2380,9 +2448,10 @@
         ],
         "coordSource": "Wikidata Q7697675",
         "season": {
-          "opensOn": null,
-          "closesOn": null,
-          "todo": "Opening date not set"
+          "opensOn": "2026-12-05",
+          "closesOn": "2027-04-04",
+          "note": "Targeted opening and closing. Checked 2026-11-29.",
+          "source": "https://tellurideskiresort.com/ski/"
         },
         "snotel": {
           "triplet": "1344:CO:SNTL",
@@ -2414,9 +2483,10 @@
         "timezone": "America/New_York",
         "coordSource": "Wikidata Q4952557",
         "season": {
-          "opensOn": null,
+          "opensOn": "2026-12-11",
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Target opening date. Checked 2026-11-29.",
+          "source": "https://www.highlandsharborsprings.com/season-passes"
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 1490 km away; using Open-Meteo's modelled snow depth.",
@@ -2445,7 +2515,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": {
           "triplet": "672:WA:SNTL",
@@ -2490,7 +2561,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "Only a ticket-calendar label, not an opening announcement. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": {
           "triplet": "842:CO:SNTL",
@@ -2530,7 +2602,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2184 km away; using Open-Meteo's modelled snow depth.",
@@ -2566,7 +2639,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 2576 km away; using Open-Meteo's modelled snow depth.",
@@ -2602,7 +2676,8 @@
         "season": {
           "opensOn": null,
           "closesOn": null,
-          "todo": "Opening date not set"
+          "note": "No 2026-27 date found on the resort's own site. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": null,
         "snotelTodo": "Nearest SNOTEL is 1273 km away; using Open-Meteo's modelled snow depth.",
@@ -2630,9 +2705,10 @@
           "note": "11,300 ft near Berthoud Pass; long record."
         },
         "season": {
-          "opensOn": null,
-          "closesOn": null,
-          "todo": "Not announced; projected late Oct / early Nov."
+          "opensOn": "2026-11-13",
+          "closesOn": "2027-04-18",
+          "note": "First and last day of skiing (Winter Park base). Checked 2026-11-29.",
+          "source": "https://www.winterparkresort.com/the-mountain/hours-of-operation"
         },
         "passes": [
           {
