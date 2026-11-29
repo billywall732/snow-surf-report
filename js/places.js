@@ -9,7 +9,7 @@
 // Pins and dropdown choices are saved in this browser (localStorage).
 import { ratingBar } from './charts.js';
 import { createMap, legendIcon } from './map.js';
-import { drawCharts, h, rating, scoreLabel } from './ui.js';
+import { drawCharts, h, rating, scoreLabel, state } from './ui.js';
 import { verdictFor } from './verdict.js';
 
 // List rows read "5/5 · GO" (rating, then label) to the left of the bar.
@@ -103,6 +103,7 @@ export const stateName = (code) => STATE_NAMES[code] ?? code;
  *   legend:     [[classes, label], ...] for the map legend (default: place / pinned / open)
  *   mapIcon:    'peak' | 'wave'
  *   mapLabel:   'Ikon and Epic mountains'
+ *   after()           -> nodes at the very end (e.g. the "Alerts" card)
  *   onPinsChange(pinnedIds)
  * }
  */
@@ -136,20 +137,10 @@ export function createPlacesTab(opts) {
     afterMine: h('div'),
   };
 
-  // "All mountains" starts closed (one tappable row) so the page stays short;
-  // tapping it opens the search, filters and list.
+  // Every place: search, filters and the list (grouped Go / Worth a look, the rest
+  // folded away), side by side with the map on wide screens.
   const allBody = h('div', { id: `${key}-all-body`, class: 'all-body' }, els.pinHint, listControls(), els.count, els.list);
-  allBody.hidden = true;
-  const allToggle = h('button', { type: 'button', class: 'section-toggle', 'aria-expanded': 'false', 'aria-controls': allBody.id },
-    h('span', { class: 'section-toggle-text' },
-      h('span', { class: 'section-toggle-title' }, words.all),
-      h('span', { class: 'section-toggle-note' }, `${words.allNote} · search, filter and pin`)),
-    h('span', { class: 'chevron', 'aria-hidden': 'true' }));
-  allToggle.addEventListener('click', () => setListOpen(allBody.hidden));
-  function setListOpen(on) {
-    allBody.hidden = !on;
-    allToggle.setAttribute('aria-expanded', String(on));
-  }
+  function setListOpen() { /* (always open now; kept for the "Pin favorite …" button) */ }
 
   // "Pin favorite mountains": open the full list (search, filters, ☆ buttons),
   // bring it into view and put the cursor in the search box.
@@ -161,8 +152,10 @@ export function createPlacesTab(opts) {
   }
   els.pinHeadButton.addEventListener('click', startPinning);
 
-  const allSection = h('section', { class: 'all-mountains card', id: `${key}-all` },
-    h('h2', { class: 'section-toggle-h' }, allToggle),
+  const allSection = h('section', { class: 'all-mountains card split-list', id: `${key}-all`, 'aria-labelledby': `${key}-h-all` },
+    h('div', { class: 'section-head' },
+      h('h2', { id: `${key}-h-all` }, words.all),
+      h('p', { class: 'fine' }, `${words.allNote} · search, filter and pin`)),
     allBody);
 
   const dialog = h('dialog', { id: `${key}-detail`, class: 'detail', 'aria-labelledby': `${key}-detail-title` });
@@ -194,7 +187,13 @@ export function createPlacesTab(opts) {
       })));
   }
 
+  const updatedOn = state.report?.generatedAt
+    ? new Date(state.report.generatedAt).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })
+    : '';
   document.getElementById(opts.panelId).replaceChildren(
+    h('div', { class: 'page-head' },
+      h('p', { class: 'eyebrow' }, updatedOn),
+      h('h1', {}, key === 'snow' ? 'Snow' : 'Surf')),
     h('div', { class: 'top-grid' }, opts.top?.() ?? []),
     // Two pills, closed until tapped: Recommended For You, then Top 6 Today
     opts.recs?.() ?? '',
@@ -206,19 +205,20 @@ export function createPlacesTab(opts) {
       els.pinMsg,
       els.pinned),
     els.afterMine,
+    h('div', { class: 'split' },
     allSection,
-    h('section', { 'aria-labelledby': `${key}-h-map`, class: 'map-section' },
+    h('section', { 'aria-labelledby': `${key}-h-map`, class: 'map-section card split-map' },
       h('div', { class: 'section-head' },
-        h('h2', { id: `${key}-h-map` }, 'Map'),
+        h('h2', { id: `${key}-h-map`, class: 'visually-hidden' }, 'Map'),
         h('p', { class: 'fine map-legend' },
           (opts.legend ?? [
             ['', `${words.one[0].toUpperCase()}${words.one.slice(1)}`],
             ['is-pinned', 'Pinned'],
           ]).map(([cls, text]) => h('span', { class: 'legend-item' }, legendIcon(opts.mapIcon, cls), ` ${text}`))),
         h('p', { class: 'fine map-hint' }, 'Tap one for details. Pinch or + to zoom; zoomed in, places close together spread apart.')),
-      h('div', { class: 'map-filters' }, opts.filters.map((f) => filterControl(f, 'map'))),
       els.mapNote,
-      els.map),
+      els.map)),
+    opts.after?.() ?? '',
   );
 
   // The map is far down the page, so don't draw it until it's about to scroll
@@ -299,7 +299,28 @@ export function createPlacesTab(opts) {
     const rows = filteredSorted();
     // Every match is listed; the list is a fixed-height box you scroll inside (CSS)
     const shown = rows;
-    els.list.replaceChildren(...shown.map(listRow));
+    const good = rows.filter((x) => (x.rating.score ?? 0) >= 3 && verdictFor(x).key !== 'closed');
+    const rest = rows.filter((x) => !good.includes(x));
+    const go = good.filter((x) => x.rating.score >= 4);
+    const look = good.filter((x) => x.rating.score === 3);
+    const head = (text, n, cls) => h('li', { class: `group-head ${cls}` }, h('span', { class: 'group-dot', 'aria-hidden': 'true' }), text, h('span', { class: 'group-n' }, String(n)));
+    const restLabel = `Skip or not open`;
+    let restNodes = [];
+    if (rest.length && good.length && !list.query) {
+      // Folded away, remembering whether you opened it
+      const more = h('details', { class: 'more-list' },
+        h('summary', {}, `Show ${rest.length} more (${restLabel.toLowerCase()})`),
+        h('ul', { class: 'resort-list' }, rest.map(listRow)));
+      more.open = restOpen;
+      more.addEventListener('toggle', () => { restOpen = more.open; });
+      restNodes = [h('li', { class: 'more-li' }, more)];
+    } else if (rest.length) {
+      restNodes = [head(restLabel, rest.length, 'is-skip'), ...rest.map(listRow)];
+    }
+    els.list.replaceChildren(
+      ...(go.length ? [head('Go', go.length, 'is-go'), ...go.map(listRow)] : []),
+      ...(look.length ? [head('Worth a look', look.length, 'is-look'), ...look.map(listRow)] : []),
+      ...restNodes);
     const total = section.items.length;
     // Out of how many? The places your filters leave, before the search box narrows them
     const filtered = list.query ? filteredSorted({ ignoreQuery: true }).length : rows.length;
@@ -310,6 +331,7 @@ export function createPlacesTab(opts) {
     redrawMap();
   }
 
+  let restOpen = false; // "Show N more" in the list
   const filtering = () => opts.filters.some((f) => list[f.id] !== 'all');
   let fitPending = filtering(); // zoom to the saved filters once the map is drawn
 
@@ -523,6 +545,7 @@ export function createPlacesTab(opts) {
       // "5/5 · GO" first, then the colored bar on the far right
       h('span', { class: 'row-rating' }, rowVerdict(item), ratingBar(score)),
       h('span', { class: 'row-stats' }, opts.rowStats(item)));
+    main.prepend(h('span', { class: `rate v-${verdictFor(item).key}`, 'aria-hidden': 'true' }, score ?? '–'));
     main.addEventListener('click', () => openDetail(item.id));
     return h('li', { class: `resort-row ${opts.itemClass?.(item) ?? ''}${isPinned(item.id) ? ' is-pinned' : ''}` },
       h('div', { class: 'row-line' }, pinButton(item), main),

@@ -38,6 +38,21 @@ function loadSettings() {
 // For the first-visit walkthrough (welcome.js): read and change alert settings the same
 // way this page does (saved here, the page redrawn, and saved to your account if signed in)
 export const alertSettings = () => loadSettings();
+
+// The card at the bottom of the Snow and Surf tabs: what this sport's alert watches for
+export function nextAlertCard(kind) {
+  const s = loadSettings();
+  const on = kind === 'surf' ? s.surfOn : s.snowOn;
+  const what = kind === 'surf'
+    ? `a beach you follow is rated ${s.surfMinRating ?? 4} or better today`
+    : `an open mountain you follow is getting ${s.snowInches}″ or more in ${s.snowDays ?? 3} days`;
+  return h('a', { class: 'card next-alert', href: '#alerts' },
+    h('span', { class: 'ico', 'aria-hidden': 'true' }, '🔔'),
+    h('span', { style: 'flex:1;min-width:0' },
+      h('span', { class: 't', style: 'display:block' }, on ? `${kind === 'surf' ? 'Surf' : 'Snow'} alerts are on` : `${kind === 'surf' ? 'Surf' : 'Snow'} alerts are off`),
+      h('span', { class: 's', style: 'display:block' }, on ? `You hear from us when ${what}.` : 'Turn them on to hear when conditions are good.')),
+    h('span', { class: 'go-link' }, 'Alerts →'));
+}
 export function updateAlertSettings(changes) { saveSettings({ ...loadSettings(), ...changes }); if (report) refresh(); saveSoon(); }
 function saveSettings(settings) {
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* private mode */ }

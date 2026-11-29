@@ -3,7 +3,7 @@
 import { timeChart } from './charts.js';
 import { createPlacesTab, stateFilter } from './places.js';
 import { snowComing } from './alert-rules.js';
-import { notifyButton } from './alerts.js';
+import { nextAlertCard, notifyButton } from './alerts.js';
 import { inRangeBestBetCard, loadRider, openProfile, recommendPill } from './rider.js';
 import { hasSkiRider, skiFit, skiText } from './recommend.js';
 import { layersFor } from './gear.js';
@@ -100,6 +100,7 @@ export function renderSnow(snowSection) {
     afterMine: (pinnedIds) => [drawSnowBuildup(pinnedIds)],
     mapIcon: 'peak',
     mapLabel: 'Ikon and Epic mountains',
+    after: () => nextAlertCard('snow'),
   });
   return tab;
 }

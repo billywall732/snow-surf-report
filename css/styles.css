@@ -1901,3 +1901,103 @@ h4 { font-size: 14px; font-weight: 650; }
 /* Search → filters → list → details: one flow, joined by a single line down the left
    instead of three boxed sections */
 .all-body { border-left: 2px solid var(--rule); margin-left: 2px; padding-left: 14px; }
+
+/* ==========================================================================
+   Redesign (Nov 2026): Snow and Surf homes, list beside the map, detail sheet.
+   Last in the file so these win over the older rules above.
+   ========================================================================== */
+
+/* Page head: "Saturday, Nov 28" over "Surf" */
+.page-head { margin: 0 0 18px; }
+.page-head h1 { font-size: 30px; font-weight: 780; }
+.eyebrow { margin: 0 0 6px; font: 650 12px/1.2 var(--label); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+
+/* Primary buttons in brand orange (dark ink on top), like offthewall.dev */
+.action-button, .header-sign-in { color: var(--primary-ink); background: var(--brand); font-weight: 700; }
+.action-button:hover, .header-sign-in:hover { background: var(--brick-2); }
+
+/* The best bet: the hero card at the top of each tab */
+.best-bet { border-radius: var(--radius); }
+.best-bet::before { height: 3px; background: var(--accent); }
+.best-bet-name { font: 780 26px/1.1 var(--display); letter-spacing: -0.02em; }
+
+/* List and map side by side (map on the left at 960px+) */
+.split { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); margin-top: 28px; }
+.split > .card { margin: 0; }
+.split-list.card { padding: 18px; overflow: visible; }
+.split-list .section-head { margin-bottom: 8px; }
+.split-list .section-head h2 { font-size: 22px; }
+.split-list .all-body { padding: 0; margin: 0; border-left: 0; } /* (the indent line was for the old fold-out list) */
+.split-list .resort-list { position: relative; /* keeps hidden labels inside the scroll box */ border: 0; border-radius: 0; box-shadow: none; background: none; }
+.split-map.card { padding: 14px; }
+.split-map .section-head { margin-bottom: 6px; }
+.split-map .map-wrap { padding: 0; border: 0; box-shadow: none; background: none; }
+@media (min-width: 960px) {
+  .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; }
+  .split-map { order: -1; position: sticky; top: 76px; }
+}
+
+/* Group heads in the list: "● Go 6", "● Worth a look 3" */
+.group-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px 6px 6px;
+  font: 700 12.5px/1 var(--sans); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2);
+}
+.group-head:first-child { padding-top: 4px; }
+.group-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--skip); }
+.group-head.is-go .group-dot { background: var(--go); }
+.group-head.is-look .group-dot { background: var(--look); }
+.group-n { margin-left: auto; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.more-li { list-style: none; border-top: 1px solid var(--rule); }
+.more-list summary { padding: 12px 6px; font-weight: 650; color: var(--link); cursor: pointer; }
+.more-list .resort-list .resort-row:first-child { border-top: 1px solid var(--rule); }
+
+/* Each row starts with its score in a colored square */
+.row-main { grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 12px; }
+.row-main .rate { grid-row: 1 / span 2; }
+.row-main .row-stats { grid-column: 2 / -1; }
+.rate {
+  width: 36px; height: 36px; border-radius: 11px;
+  display: grid; place-items: center;
+  font: 800 16px/1 var(--display);
+  color: var(--ink-2); background: var(--surface-2);
+}
+.rate.v-go { color: var(--go); background: color-mix(in srgb, var(--go) 15%, transparent); }
+.rate.v-maybe { color: var(--look); background: color-mix(in srgb, var(--look) 16%, transparent); }
+/* Beside the map the list is narrow, so each row stacks: name and town, the rating, the numbers */
+.split-list .row-main { grid-template-columns: 40px minmax(0, 1fr); align-items: start; }
+.split-list .row-main .rate { grid-row: 1 / span 3; }
+.split-list .row-main .row-rating, .split-list .row-main .row-stats { grid-column: 2; }
+.split-list .row-rating { justify-content: flex-start; padding-top: 2px; }
+.split-list .row-region { white-space: normal; }
+
+/* The "Alerts" card at the bottom of each tab */
+.next-alert { display: flex; align-items: center; gap: 14px; margin-top: 16px; text-decoration: none; color: inherit; }
+.next-alert .ico {
+  width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px;
+  color: var(--accent-ink); background: var(--accent-wash); font-size: 18px;
+}
+.next-alert .t { font-weight: 700; }
+.next-alert .s { font-size: 13.5px; color: var(--ink-2); }
+.next-alert .go-link { margin-left: auto; font-weight: 650; color: var(--link); white-space: nowrap; }
+
+/* Detail view: a centered panel on wide screens, a sheet from the bottom on phones */
+dialog.detail::backdrop { background: var(--overlay); }
+dialog.detail { border-radius: 22px; }
+@media (max-width: 600px) {
+  dialog.detail:not(.walkthrough):not(.confirm-delete) {
+    height: auto;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-radius: 22px 22px 0 0;
+    border-top: 1px solid var(--rule);
+  }
+  dialog.detail:not(.walkthrough):not(.confirm-delete) .detail-head::before {
+    content: ''; position: absolute; left: 50%; top: 6px; transform: translateX(-50%);
+    width: 40px; height: 4px; border-radius: 999px; background: var(--rule);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sheet-in { from { transform: translateY(40px); opacity: 0.4; } }
+    dialog.detail[open]:not(.walkthrough):not(.confirm-delete) { animation: sheet-in 0.25s ease-out; }
+  }
+}
