@@ -16,6 +16,7 @@ import {
 import { hasProfile, loadProfile, onProfileChange, profileChips, profileText } from './skill.js';
 import { onAccountChange } from './account.js';
 import { signInCard } from './signin.js';
+import { openSportSetup } from './welcome.js'; // (welcome.js imports this file too; only called on click)
 
 const RIDER_KEY = 'ssr-rider';
 const listeners = new Set();
@@ -60,6 +61,16 @@ function homeText(rider, kind) {
   if (!rider.home) return '';
   return travelLimit(rider, kind) == null ? `anywhere from ${rider.home.label}` : `within ${travelText(rider, kind)} of ${rider.home.label}`;
 }
+
+// "Coldest water you'll surf": [value ('' = any), label, what you'd wear]
+export const WATER_TEMPS = [
+  ['', 'Any temperature', ''],
+  [50, '50°F', 'thick wetsuit, boots'],
+  [55, '55°F', '4/3 wetsuit'],
+  [60, '60°F', '3/2 wetsuit'],
+  [65, '65°F', 'spring suit'],
+  [70, '70°F', 'boardshorts'],
+];
 
 // The "How far you'll travel for snow/surf" setting, saved to rider.travelMi[kind].
 // Shared with the first-visit walkthrough.
@@ -245,6 +256,7 @@ function skiCard(rider) {
   const skiersOnly = state.report.sections.snow.items.filter((r) => r.skiersOnly).map((r) => r.name);
   return h('section', { class: 'card alerts-card', 'aria-labelledby': 'h-ski' },
     h('h3', { id: 'h-ski' }, 'Skiing & snowboarding'),
+    setupButton('snow'),
     h('div', { class: 'skill-chips' },
       chipRow('You ride', 'ride', RIDE_TYPES),
       chipRow('Your level', 'levels', SKI_LEVELS, 'pick all that fit'),
@@ -258,21 +270,22 @@ function skiCard(rider) {
     h('p', { class: 'fine' }, 'Terrain mix (how much is green, blue and black) and terrain parks come from each mountain’s Wikipedia page, where listed.'));
 }
 
+// Answer this sport's questions one at a time (the walkthrough's questions)
+function setupButton(kind) {
+  const b = h('button', { type: 'button', class: 'text-button setup-q' }, 'Walk me through it →');
+  b.addEventListener('click', () => openSportSetup(kind));
+  return b;
+}
+
 function surfCard(rider) {
   return h('section', { class: 'card alerts-card', 'aria-labelledby': 'h-surf-profile' },
     h('h3', { id: 'h-surf-profile' }, 'Surfing'),
+    setupButton('surf'),
     h('p', { class: 'fine' }, 'Tap one or more levels and boards. Also used by the filters on the Surf tab and your surf alerts.'),
     (surfChips ??= profileChips()),
     h('div', { class: 'list-controls' },
       travelSelect('surf', 'How far you’ll travel for surf', select),
-      select('rider-water', 'Coldest water you’ll surf', [
-        ['', 'Any temperature'],
-        [50, '50°F (thick wetsuit, boots)'],
-        [55, '55°F (4/3 wetsuit)'],
-        [60, '60°F (3/2 wetsuit)'],
-        [65, '65°F (spring suit)'],
-        [70, '70°F (boardshorts)'],
-      ], rider.surf.minWaterF ?? '', (v) => saveRider({ ...loadRider(), surf: { minWaterF: Number(v) || null } }))));
+      select('rider-water', 'Coldest water you’ll surf', WATER_TEMPS.map(([v, label, note]) => [v, note ? `${label} (${note})` : label]), rider.surf.minWaterF ?? '', (v) => saveRider({ ...loadRider(), surf: { minWaterF: Number(v) || null } }))));
 }
 
 function picksCard() {
