@@ -2,10 +2,11 @@
 // detail view, map) come from places.js.
 import { timeChart } from './charts.js';
 import { createPlacesTab, stateFilter } from './places.js';
+import { ico } from './icons.js';
 import { snowComing } from './alert-rules.js';
 import { nextAlertCard, notifyButton } from './alerts.js';
-import { inRangeBestBetCard, loadRider, openProfile, recommendPill } from './rider.js';
-import { hasSkiRider, skiFit, skiText } from './recommend.js';
+import { loadRider, openProfile } from './rider.js';
+import { distanceMi, hasSkiRider, skiFit, skiText } from './recommend.js';
 import { layersFor } from './gear.js';
 import {
   chartSlot, dataTable, drawCharts, formatDay, formatShortDate,
@@ -62,16 +63,16 @@ export function renderSnow(snowSection) {
       allNote: `${section.items.length} US mountains on the Ikon and Epic passes`,
     },
     pinKey: 'ssr-pinned', // (kept from before, so existing pins survive)
-    listKey: 'ssr-snow-list-v2', // (v2: the default sort became A–Z)
+    listKey: 'ssr-snow-list-v3', // (v3: redesign; best rating first, filter chips)
     filters: [
-      { id: 'pass', label: 'Pass', allLabel: 'All passes', options: PASSES, test: (r, v) => passNames(r).includes(v) },
       { id: 'area', label: 'Area', allLabel: 'All areas', options: AREAS, test: (r, v) => r.area === v },
+      { id: 'pass', label: 'Pass', allLabel: 'All passes', options: PASSES, test: (r, v) => passNames(r).includes(v) },
       stateFilter(section.items),
     ],
     lookAhead: true,
     sorts: [
-      { value: 'name', label: 'A–Z', compare: () => 0 }, // (ties are always broken A–Z)
       { value: 'rating', label: 'Best rating', compare: (a, b) => (b.rating.score ?? 0) - (a.rating.score ?? 0) || (fresh(b) + coming(b)) - (fresh(a) + coming(a)) },
+      { value: 'name', label: 'A–Z', compare: () => 0 }, // (ties are always broken A–Z)
       { value: 'new', label: 'Most new snow (48h)', compare: (a, b) => fresh(b) - fresh(a) },
       { value: 'forecast', label: 'Most snow coming', compare: (a, b) => snowComing(b, days()) - snowComing(a, days()) },
       { value: 'base', label: 'Deepest base', compare: (a, b) => base(b) - base(a) },
@@ -80,29 +81,67 @@ export function renderSnow(snowSection) {
     matches,
     rowExtras: passTags,
     itemClass: passClass,
-    legend: [
-      ['pass-ikon', 'Ikon'],
-      ['pass-epic', 'Epic'],
-      ['pass-ikon is-pinned', 'Pinned (larger, outlined)'],
-    ],
-    rowStats: (r) => [
-      `New 48h ${num(ok(r.observed) ? r.observed.data.newSnow.h48 : null, '"')}`,
-      ` · Base ${num(ok(r.observed) ? r.observed.data.depthNow : null, '"')}`,
-      ` · Next ${days()} days ${num(ok(r.forecast) ? snowComing(r, days()) : null, '"')}`,
-      ok(r.forecast) ? ` · ${r.forecast.data.days[0].tempHigh}°/${r.forecast.data.days[0].tempLow}°F` : '',
-    ].join(''),
-    tile: snowTile,
+    rowMeta: (r) => {
+      const home = loadRider().home;
+      const d0 = ok(r.forecast) ? r.forecast.data.days[0] : null;
+      return [
+        [ico('layers'), `${inch(ok(r.observed) ? r.observed.data.depthNow : null)} base`],
+        d0 ? [ico('temp'), `${d0.tempHigh}°`] : null,
+        home ? [ico('pin'), `${distanceMi(home, r)} mi`] : null,
+      ];
+    },
+    rowValue: (r) => (ok(r.forecast) ? [inch(snowComing(r, days())), `${days()} days`] : ['—', 'no forecast']),
+    week: snowWeek,
+    tiles: snowTiles,
+    summary: (r) => {
+      const wk = snowWeek(r);
+      const best = wk && wk.vals.reduce((b, v, i) => (v > wk.vals[b] ? i : b), 0);
+      const most = wk && wk.vals[best] > 0 ? `, most on ${new Date(`${wk.dates[best]}T12:00Z`).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })}` : '';
+      return ok(r.forecast) ? `${inch(coming(r))} in the next 3 days${most}. ${statusText(r.season)}.` : r.rating.reason;
+    },
     detailPill: (r) => seasonPill(r.season),
     detailButtons: (r) => notifyButton('snow', r),
     detailBody,
-    top: () => [inRangeBestBetCard('snow', (id) => tab.openDetail(id))],
-    recs: () => recommendPill('snow', (id) => tab.openDetail(id)),
     afterMine: (pinnedIds) => [drawSnowBuildup(pinnedIds)],
-    mapIcon: 'peak',
     mapLabel: 'Ikon and Epic mountains',
     after: () => nextAlertCard('snow'),
   });
   return tab;
+}
+
+// ---------- The redesign's tiles, week and row numbers ----------
+
+const inch = (v) => (v == null ? '—' : `${Number(v) >= 10 ? Math.round(v) : Math.round(v * 10) / 10}″`);
+const statusText = (season) => (season.status === 'open' ? (season.assumed ? 'Likely open (peak season)' : 'Open') : season.status === 'closed' ? 'Closed' : 'Open status not checked');
+
+// Snowfall for the next 7 days (bold on days with 2″ or more)
+function snowWeek(r) {
+  if (!ok(r.forecast)) return null;
+  const d = r.forecast.data.days.slice(0, 7);
+  return { label: 'Snowfall this week', vals: d.map((x) => x.snowfall ?? 0), dates: d.map((x) => x.date), color: 'var(--snowc)', hot: (v) => v >= 2, fmt: (v) => (v ? String(Math.round(v * 10) / 10) : '0') };
+}
+
+function snowTiles(r) {
+  const obs = ok(r.observed) ? r.observed.data : null;
+  const d = ok(r.forecast) ? r.forecast.data.days : [];
+  const d0 = d[0];
+  const best = d.slice(0, 7).reduce((b, x) => ((x.snowfall ?? 0) > (b?.snowfall ?? 0) ? x : b), null);
+  const s = r.season;
+  const adv = r.terrain ? (r.terrain.advanced ?? 0) + (r.terrain.expert ?? 0) : null;
+  return [
+    { k: 'Coming', icon: ico('snow'), c: 'var(--snowc)', v: inch(ok(r.forecast) ? coming(r) : null), s: 'next 3 days', tone: coming(r) >= 6 ? 'good' : '' },
+    { k: 'Last 48h', icon: ico('clock'), c: 'var(--snowc)', v: inch(obs?.newSnow.h48), s: 'new snow' },
+    { k: 'Base', icon: ico('layers'), c: 'var(--snowc)', v: inch(obs?.depthNow), s: obs ? (obs.depthNow < 24 ? 'Thin' : 'Solid') : 'No data', tone: obs && obs.depthNow < 24 ? 'warn' : '' },
+    { k: 'Best day', icon: ico('cal'), c: 'var(--snowc)', v: best ? new Date(`${best.date}T12:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }) : '—', s: best ? inch(best.snowfall) : 'No snow' },
+    { k: 'Temp', icon: ico('temp'), c: 'var(--look)', v: d0 ? `${d0.tempHigh}°` : '—', s: d0 ? `Low ${d0.tempLow}°` : '' },
+    { k: 'Wind', icon: ico('wind'), v: d0 ? `${d0.windMax} mph` : '—', s: d0 ? `Gusts ${d0.gustMax}` : '', tone: d0?.gustMax >= 40 ? 'warn' : '' },
+    { k: 'Steep', icon: ico('mountain'), v: adv != null ? `${adv}%` : '—', s: 'advanced' },
+    s.status === 'open'
+      ? { k: 'Status', icon: ico('flag'), c: 'var(--go)', v: 'Open', s: s.assumed ? 'peak season' : 'per schedule', tone: 'good' }
+      : s.status === 'closed'
+        ? { k: 'Status', icon: ico('flag'), c: 'var(--look)', v: 'Closed', s: s.opensOn ? `opens ${formatShortDate(s.opensOn)}` : 'for the season', tone: 'warn' }
+        : { k: 'Status', icon: ico('flag'), v: '—', s: 'not checked' },
+  ];
 }
 
 // ---------- Pieces ----------
@@ -153,18 +192,6 @@ function depthChart(r) {
     allZero ? h('p', { class: 'fine' }, 'No snow on the ground here yet.') : null,
     dataTable(`Snow depth at ${r.name}`, ['Date', 'Depth'], hist.map((p) => [formatShortDate(p.date), `${p.depth}"`])),
   ];
-}
-
-// A pinned mountain's tile: two numbers and the one thing worth knowing today
-// (snow on the way, fresh snow, opening day, how cold it feels). Details has the rest.
-function snowTile(r) {
-  return {
-    stats: [
-      `48h ${num(ok(r.observed) ? r.observed.data.newSnow.h48 : null, '"')}`,
-      `Next 3d ${num(ok(r.forecast) ? r.forecast.data.next72hIn : null, '"')}`,
-    ],
-    insight: snowInsight(r),
-  };
 }
 
 function drawSnowBuildup(pinnedIds = []) {
@@ -239,17 +266,6 @@ function drawSnowBuildup(pinnedIds = []) {
         previous, h('span', { class: 'mountain-stepper-name', title: mountain.name }, mountain.name), next) : null,
       body));
   return buildupCard;
-}
-
-function snowInsight(r) {
-  const parts = [];
-  if (coming(r) >= 4) parts.push(`❄ ${coming(r)}" on the way`);
-  else if (fresh(r) >= 4) parts.push(`Fresh: ${fresh(r)}" in 48 hours`);
-  else if (r.season.status === 'closed' && r.season.opensOn) parts.push(`Opens ${formatShortDate(r.season.opensOn)}`);
-  const w = ok(r.forecast) ? layersFor(r.forecast.data.days[0]) : null;
-  if (w) parts.push(`feels ${w.low}–${w.high}°F`);
-  const text = parts.join(' · ') || r.rating.reason;
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 function detailBody(r) {
