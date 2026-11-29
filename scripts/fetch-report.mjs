@@ -26,15 +26,20 @@ const SOURCES = {
   config: { name: 'Season dates from config/locations.json', url: null },
 };
 
-// Open / closed comes from the dates in the config, not a live feed.
+// Open / closed comes from the dates in the config, not a live feed (resort status
+// pages block automated requests). With no date, Dec 1 - Apr 7 is assumed open
+// (marked `assumed`); outside that it's 'unknown', which is never shown as closed.
+const inPeakSeason = (today) => { const md = today.slice(5); return md >= '12-01' || md <= '04-07'; };
 function seasonStatus(resort) {
   const s = resort.season ?? {};
   const today = todayIn(resort.timezone);
   let status = 'unknown';
+  let assumed = false;
   if (s.opensOn && today < s.opensOn) status = 'closed';
   else if (s.closesOn && today > s.closesOn) status = 'closed';
   else if (s.opensOn) status = 'open';
-  return { status, opensOn: s.opensOn ?? null, closesOn: s.closesOn ?? null, note: s.note ?? s.todo ?? null, source: 'config' };
+  else if (inPeakSeason(today)) { status = 'open'; assumed = true; }
+  return { status, assumed, opensOn: s.opensOn ?? null, closesOn: s.closesOn ?? null, note: s.note ?? s.todo ?? null, source: 'config' };
 }
 
 async function buildResort(resort, cfg) {

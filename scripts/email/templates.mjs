@@ -177,15 +177,16 @@ const isClosed = (r) => r.season?.status === 'closed';
 const rideable = (r) => !notRideable(r); // the same rule the website uses (js/verdict.js)
 export function seasonText(r) {
   const s = r.season ?? {};
-  if (s.status === 'open') return 'Open';
+  if (s.status === 'open') return s.assumed ? 'Likely open (peak season)' : 'Open';
   if (s.status === 'closed' && s.opensOn && !(s.closesOn && s.closesOn < new Date().toISOString().slice(0, 10))) return `Opens ${monthDay(s.opensOn)}`;
   if (s.status === 'closed') return 'Closed for the season';
-  return 'Opening date not set';
+  return 'Open status not checked';
 }
 // What stops you going, if anything: "Not open yet — opening date not set"
 function blocker(r) {
   if (r.season?.status === 'open') return null;
   const s = seasonText(r);
+  if (r.season?.status !== 'closed') return s; // unknown: never worded as closed
   return s === 'Closed for the season' ? 'Closed for the season' : `Not open yet — ${s.charAt(0).toLowerCase()}${s.slice(1)}`;
 }
 const passText = (r) => (r.passes ?? []).map((p) => `${p.pass}${p.access ? ` (${p.access.toLowerCase()})` : ''}`).join(' · ');

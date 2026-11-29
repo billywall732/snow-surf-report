@@ -86,7 +86,7 @@ const FAQ = [
       'The stations aren’t on the ski runs, and new snow is estimated from day-to-day changes in depth, which settling makes a little low. Treat the numbers as a guide.',
     ]],
     ['Is a resort open?', [
-      'There’s no free live source for this. Opening dates come from a settings file and may be missing (“Season dates TBD”), so check the resort’s website.',
+      'There’s no free live source for this. Opening dates come from a settings file. Without a date, a mountain is “Likely open” from December 1 to April 7 and “Open status not checked” the rest of the year, so check the resort’s website.',
     ]],
     ['How is “What to wear” worked out?', [
       'From how cold it feels (temperature with wind chill) between 9 AM and 4 PM, from Open-Meteo. Colder means warmer base and mid layers; snow adds waterproof gear and a low-light goggle lens, and strong wind adds face cover.',
