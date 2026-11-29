@@ -223,7 +223,7 @@ export function surfAlert({ top, others = [], min = 4, siteUrl, dateLabel }) {
   const tips = [
     ['&#128168;', 'Wind', f.windLine],
     ['&#129439;', 'Bugs', f.bugs],
-    ['&#127940;', 'What to wear', f.suit && `${f.suit.suit} in ${f.sst}° water. ${f.suit.note}.`],
+    ['&#127940;', 'What to wear', f.suit && `${f.sst}° water: ${f.suit.suit}. ${f.suit.note}.`],
     ['&#9728;&#65039;', 'UV', f.uv && `${Math.round(top.wind.data.uvIndexMax)}, ${f.uv.level.toLowerCase()}. ${f.uv.note}.`],
     ['&#128200;', 'Next days', f.next],
   ];

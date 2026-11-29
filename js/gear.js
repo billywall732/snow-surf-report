@@ -32,10 +32,14 @@ export function waterTemp(spot) {
 export function wetsuitFor(waterF, { airF = null, windMph = null } = {}) {
   if (waterF == null) return null;
   let i = WETSUITS.findIndex(([min]) => waterF >= min);
-  const chilly = (airF != null && airF < 55) || (windMph != null && windMph >= 15);
-  if (chilly && i < WETSUITS.length - 1) i++;
+  const cold = airF != null && airF < 55;
+  const windy = windMph != null && windMph >= 15;
+  const bumped = (cold || windy) && i < WETSUITS.length - 1;
+  if (bumped) i++;
   const [, suit, note] = WETSUITS[i];
-  return { suit, note: chilly ? `${note}. Cold or windy air today, so one step warmer.` : note };
+  // Say why it's one step warmer, right in the line: "3/2 or 4/3 full suit, windy"
+  const why = cold && windy ? 'cold and windy' : cold ? 'cold air' : 'windy';
+  return { suit: bumped ? `${suit}, ${why}` : suit, note };
 }
 
 // UV index levels (US EPA / WHO scale)
