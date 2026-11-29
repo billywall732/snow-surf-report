@@ -2021,3 +2021,9 @@ dialog.detail { border-radius: 22px; }
 .opt[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-wash); }
 .opt[aria-pressed='true'] .tick { color: #fff; background: var(--accent); border-color: var(--accent); }
 .setup-q { justify-self: start; padding: 0; font-weight: 650; color: var(--link); }
+
+/* Notifications: the real alert emails, side by side on wide screens */
+.email-previews { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 960px) { .email-previews { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.email-preview { margin: 0; display: grid; gap: 8px; min-width: 0; }
+.email-preview iframe { width: 100%; height: 640px; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: #f3efe6; }

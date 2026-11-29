@@ -13,7 +13,8 @@
 //     send it to another address once you confirm it.
 // Without signing in, settings are saved in this browser only.
 import { h } from './ui.js';
-import { computeAlerts, DEFAULT_SETTINGS, LOOK_AHEAD, SURF_RATINGS, watching } from './alert-rules.js';
+import { computeAlerts, DEFAULT_SETTINGS, LOOK_AHEAD, snowComing, snowWaiting, SURF_RATINGS, watching } from './alert-rules.js';
+import { snowAlert, surfAlert } from './email-templates.js';
 import { hasProfile, loadProfile, onProfileChange, profileText, saveProfile } from './skill.js';
 import { loadRider, onRiderChange, openProfile, saveRider } from './rider.js';
 import { distanceMi, normalizeRider, travelLimit, withinReach } from './recommend.js';
@@ -274,6 +275,31 @@ function scopeText(kind, settings, rider) {
 }
 
 // One alert rule: on/off, a one-line summary, and a "Change" panel with the details
+// The real alert emails, built from today's report. Your matches when there are any;
+// otherwise the best-rated beaches and snowiest mountains, marked as an example.
+function emailPreviews(settings) {
+  const siteUrl = new URL('.', location.href).href;
+  const dateLabel = new Date(`${report.generatedAt.slice(0, 10)}T12:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const byId = (kind) => new Map(report.sections[kind].items.map((i) => [i.id, i]));
+  const mine = currentAlerts(settings).sort((a, b) => b.value - a.value);
+  const surfMine = mine.filter((a) => a.kind === 'surf').map((a) => byId('surf').get(a.itemId));
+  const surfItems = surfMine.length ? surfMine : [...report.sections.surf.items].sort((a, b) => (b.rating.score ?? 0) - (a.rating.score ?? 0)).slice(0, 3);
+  const snowMine = mine.filter((a) => a.kind === 'snow').map((a) => ({ item: byId('snow').get(a.itemId), inches: a.value, days: a.days }));
+  const waiting = snowWaiting(report, settings, pins(), loadRider());
+  const snowiest = [...report.sections.snow.items].sort((a, b) => snowComing(b, 3) - snowComing(a, 3)).slice(0, 3)
+    .map((item) => ({ item, inches: snowComing(item, 3), days: (item.forecast?.data?.days ?? []).slice(0, 3).map((d) => ({ date: d.date, inches: d.snowfall ?? 0 })) }));
+  const snowExample = !snowMine.length && !waiting.length;
+  const frame = (title, example, email) => h('figure', { class: 'email-preview' },
+    h('figcaption', {}, h('b', {}, title), example ? h('span', { class: 'fine' }, ' · example: nothing of yours matches today') : null),
+    h('iframe', { title: `${title} preview`, srcdoc: email.html, loading: 'lazy', sandbox: '' }));
+  return h('section', { class: 'card alerts-card', 'aria-labelledby': 'h-previews' },
+    h('h3', { id: 'h-previews' }, 'What the emails look like'),
+    h('p', { class: 'fine' }, 'Built from today’s report, the same way the morning email is. At most one surf and one snow email a day, only when something is new or got better.'),
+    h('div', { class: 'email-previews' },
+      frame('Surf alert', !surfMine.length, surfAlert({ top: surfItems[0], others: surfItems.slice(1), min: settings.surfMinRating ?? 4, siteUrl, dateLabel })),
+      frame('Snow alert', snowExample, snowAlert({ alerts: snowExample ? snowiest : snowMine, waiting: snowExample ? [] : waiting, inches: settings.snowInches, lookAhead: settings.snowDays ?? 3, siteUrl, dateLabel }))));
+}
+
 function ruleRow(kind, { icon, title, on, onToggle, summary, warn, editor }) {
   const change = button(`edit-${kind}`, editing[kind] ? 'Done' : 'Change', () => { editing[kind] = !editing[kind]; refresh(); }, 'text-button');
   change.setAttribute('aria-expanded', String(editing[kind]));
@@ -477,7 +503,15 @@ function render() {
     // 2. What to alert me about
     h('section', { class: 'card alerts-card', 'aria-labelledby': 'h-rules' },
       h('h3', { id: 'h-rules' }, 'What to alert me about'),
-      h('div', { class: 'rules' }, snowRule, surfRule)),
+      h('div', { class: 'rules' }, snowRule, surfRule,
+        h('div', { class: settings.plannerOn ? 'rule' : 'rule is-off' },
+          h('div', { class: 'rule-line' },
+            h('span', { class: 'rule-icon', 'aria-hidden': 'true' }, '📅'),
+            toggle('alerts-planner-on', 'Friday weekend planner', settings.plannerOn ?? true, (on) => update({ plannerOn: on }))),
+          h('p', { class: 'rule-summary' }, settings.plannerOn ?? true ? 'Friday morning email: the best surf day and the snow coming for the weekend' : 'Off')))),
+
+    // What the emails look like, from today's report
+    emailPreviews(settings),
 
     // 3. How you'll hear about it
     h('section', { class: 'card alerts-card', 'aria-labelledby': 'h-channels' },
