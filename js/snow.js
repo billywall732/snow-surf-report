@@ -114,7 +114,9 @@ export function renderSnow(snowSection) {
 const inch = (v) => (v == null ? '—' : `${Number(v) >= 10 ? Math.round(v) : Math.round(v * 10) / 10}″`);
 // Nothing checks live status, so a passed opening date reads "Season started", never "Open"
 const startedText = (season) => `Season started ${formatShortDate(season.opensOn)} · not live-checked`;
-const statusText = (season) => (season.status === 'open' ? (season.assumed ? 'Likely open (peak season)' : startedText(season)) : season.status === 'closed' ? 'Closed' : 'Open status not checked');
+// Closed before an announced opening date (not after the season ended) reads "Opens Dec 5"
+const beforeOpening = (s) => Boolean(s.opensOn && s.opensOn > new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }));
+const statusText = (season) => (season.status === 'open' ? (season.assumed ? 'Likely open (peak season)' : startedText(season)) : season.status === 'closed' ? (beforeOpening(season) ? `Opens ${formatShortDate(season.opensOn)}` : 'Closed for the season') : 'Open status not checked');
 
 // Snowfall for the next 7 days (bold on days with 2″ or more)
 function snowWeek(r) {
@@ -143,7 +145,9 @@ function snowTiles(r) {
         ? { k: 'Status', icon: ico('flag'), c: 'var(--go)', v: 'Likely open', s: 'peak season' }
         : { k: 'Status', icon: ico('flag'), c: 'var(--go)', v: 'Started', s: `${formatShortDate(s.opensOn)} · not live-checked` })
       : s.status === 'closed'
-        ? { k: 'Status', icon: ico('flag'), c: 'var(--look)', v: 'Closed', s: s.opensOn ? `opens ${formatShortDate(s.opensOn)}` : 'for the season', tone: 'warn' }
+        ? (beforeOpening(s)
+          ? { k: 'Status', icon: ico('flag'), c: 'var(--look)', v: 'Opens', s: formatShortDate(s.opensOn) }
+          : { k: 'Status', icon: ico('flag'), c: 'var(--look)', v: 'Closed', s: 'for the season', tone: 'warn' })
         : { k: 'Status', icon: ico('flag'), v: '—', s: 'not checked' },
   ];
 }
@@ -154,7 +158,7 @@ function seasonPill(season) {
   let text = 'Open status not checked';
   if (season.status === 'open') text = season.assumed ? 'Likely open (peak season)' : startedText(season);
   else if (season.status === 'closed') {
-    text = season.opensOn ? `Opens ${formatShortDate(season.opensOn)}` : 'Closed for the season';
+    text = beforeOpening(season) ? `Opens ${formatShortDate(season.opensOn)}` : 'Closed for the season';
   }
   return h('span', { class: `pill pill-${season.status}` }, text);
 }

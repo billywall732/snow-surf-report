@@ -48,10 +48,12 @@ const verdictWord = (score) => (score >= 4 ? 'a Go' : 'worth a look');
 // The Status tile: [label, short value, detail], from the same status as statusText()
 // Nothing checks live status, so a passed opening date is "season started", never "open".
 const shortDate = (d) => new Date(`${d}T12:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+// Closed before an announced opening date (not after the season ended)
+const beforeOpening = (s) => Boolean(s.opensOn && s.opensOn > new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }));
 function statusTile(r) {
   const s = r.season ?? {};
   if (s.status === 'open') return s.assumed ? ['Status', 'Likely open', 'peak season'] : ['Status', 'Season started', `${shortDate(s.opensOn)} · not live-checked`];
-  if (s.status === 'closed') return ['Status', 'Closed', s.opensOn ? statusText(r) : 'for the season'];
+  if (s.status === 'closed') return beforeOpening(s) ? ['Status', 'Opens', shortDate(s.opensOn)] : ['Status', 'Closed', 'for the season'];
   return ['Status', 'Not checked', 'no live feed'];
 }
 
@@ -59,7 +61,7 @@ function statusTile(r) {
 export function statusText(r) {
   const s = r.season ?? {};
   if (s.status === 'open') return s.assumed ? 'likely open' : `season started ${shortDate(s.opensOn)} · not live-checked`;
-  if (s.status === 'closed') return s.opensOn ? `opens ${shortDate(s.opensOn)}` : 'closed for the season';
+  if (s.status === 'closed') return beforeOpening(s) ? `opens ${shortDate(s.opensOn)}` : 'closed for the season';
   return 'status not checked';
 }
 

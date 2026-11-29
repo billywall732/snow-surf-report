@@ -122,10 +122,10 @@
         "timezone": "America/Anchorage",
         "coordSource": "Wikidata Q9147336",
         "season": {
-          "opensOn": "2026-11-28",
-          "closesOn": "2027-04-25",
-          "note": "2026/27 season dates, conditions permitting. The same page also still shows a \"closed for the season\" banner. Checked 2026-11-29.",
-          "source": "https://www.alyeskaresort.com/about-the-mountain/"
+          "opensOn": null,
+          "closesOn": null,
+          "note": "Dropped: the 2026/27 dates page also still says \"closed for the season\", so it is unclear. Checked 2026-11-29.",
+          "source": null
         },
         "snotel": {
           "triplet": "1103:AK:SNTL",
