@@ -1,5 +1,7 @@
 # Snow and Surf Report
 
+[![On GitHub's Eye View](https://img.shields.io/badge/on-GitHub's_Eye_View-39d0ff)](https://johnnythetank.github.io/githubs-eye-view/#layers=us-surf-spots)
+
 Hourly snow conditions at every US Ikon and Epic Pass mountain (76 of them) and surf conditions at 52 US surf spots, with a simple 1–5 "should I go?" rating for each.
 
 **Live site:** https://offthewall.dev/snow-surf-report/
